@@ -83,7 +83,7 @@
         "aws/aws-sdk-php": "^3.181",
         "ergebnis/composer-normalize": "^2.13",
         "friendsofphp/php-cs-fixer": "^3.0",
-        "guzzlehttp/guzzle": "^7.9",
+        "guzzlehttp/guzzle": "^7.16.0",
         "guzzlehttp/promises": "^2.0.3",
         "jawira/plantuml-client": "^1.0",
         "jawira/plantuml-encoding": "^1.0",
