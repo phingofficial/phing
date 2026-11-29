@@ -104,7 +104,7 @@
         "phing/phing-composer-configurator": "dev-master",
         "phpmd/phpmd": "^2.14",
         "phpstan/phpstan": "^2.1",
-        "phpunit/phpunit": "^9.6.21",
+        "phpunit/phpunit": "^9.6.36",
         "psr/http-message": "^2.0",
         "roave/security-advisories": "dev-master",
         "scssphp/scssphp": "^2.1",
