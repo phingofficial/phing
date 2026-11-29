@@ -88,7 +88,6 @@
         "jawira/plantuml-client": "^1.0",
         "jawira/plantuml-encoding": "^1.0",
         "mehr-als-nix/parallel": "^v1.0",
-        "mikey179/vfsstream": "2.0.x-dev",
         "monolog/monolog": "^3.9",
         "monorepo-php/monorepo": "^12.4",
         "pdepend/pdepend": "^2.9",
