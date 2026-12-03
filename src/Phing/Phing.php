@@ -415,7 +415,7 @@ class Phing
 
             if ('-logfile' == $arg) {
                 try {
-                    // see: http://phing.info/trac/ticket/65
+                    // see: original Trac ticket 65
                     if (!isset($args[$i + 1])) {
                         $msg = "You must specify a log file when using the -logfile argument\n";
 

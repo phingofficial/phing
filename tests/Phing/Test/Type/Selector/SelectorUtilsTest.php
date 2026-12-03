@@ -45,7 +45,7 @@ class SelectorUtilsTest extends TestCase
     }
 
     /**
-     * Inspired by @see https://www.phing.info/trac/ticket/796.
+     * Inspired by @see original Trac ticket 796.
      */
     public function testDoNotIncludeSelfWhenMatchingSubdirectoriesAndFiles(): void
     {
@@ -54,7 +54,7 @@ class SelectorUtilsTest extends TestCase
     }
 
     /**
-     * Inspired by @see https://www.phing.info/trac/ticket/1264.
+     * Inspired by @see original Trac ticket 1264.
      */
     public function testDoNotIncludePrefix(): void
     {

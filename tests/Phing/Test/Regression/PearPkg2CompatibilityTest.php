@@ -25,7 +25,7 @@ use Phing\Test\Support\BuildFileTest;
 
 /**
  * Regression test for tickets
- * http://www.phing.info/trac/ticket/524.
+ * original Trac ticket 524.
  *
  * TODO: skip when user doesn't have pear installed (you cannot check for the class name, because
  *       it is included via composer)

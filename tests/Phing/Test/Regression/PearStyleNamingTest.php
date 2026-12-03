@@ -23,7 +23,7 @@ namespace Phing\Test\Regression;
 use Phing\Test\Support\BuildFileTest;
 
 /**
- * Regression test for ticket http://www.phing.info/trac/ticket/204
+ * Regression test for ticket original Trac ticket 204
  * - PHPUnit task fails with formatter type 'xml'.
  *
  * @internal

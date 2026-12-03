@@ -23,7 +23,7 @@ namespace Phing\Test\Regression;
 use Phing\Test\Support\BuildFileTest;
 
 /**
- * Regression test for ticket http://www.phing.info/trac/ticket/943
+ * Regression test for ticket original Trac ticket 943
  * - If task with "equals" directly in "project" tag does not work.
  *
  * @internal

@@ -148,7 +148,7 @@ class PropertyTaskTest extends BuildFileTest
     }
 
     /**
-     * Inspired by @see http://www.phing.info/trac/ticket/1118
+     * Inspired by @see original Trac ticket 1118
      * This test should not throw exceptions.
      */
     public function testUsingPropertyTwiceInPropertyValueShouldNotThrowException(): void

@@ -340,7 +340,7 @@ class DirectoryScannerTest extends BuildFileTest
     }
 
     /**
-     * Inspired by http://www.phing.info/trac/ticket/137.
+     * Inspired by original Trac ticket 137.
      */
     public function testMultipleExcludes(): void
     {

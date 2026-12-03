@@ -23,7 +23,7 @@ namespace Phing\Test\Regression;
 use Phing\Test\Support\BuildFileTest;
 
 /**
- * Regression test for ticket http://www.phing.info/trac/ticket/610
+ * Regression test for ticket original Trac ticket 610
  * - AdhocTaskdefTask fails when creating a task that extends from an existing task.
  *
  * @internal

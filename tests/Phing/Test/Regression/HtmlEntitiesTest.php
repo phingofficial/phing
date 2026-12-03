@@ -23,7 +23,7 @@ namespace Phing\Test\Regression;
 use Phing\Test\Support\BuildFileTest;
 
 /**
- * Regression test for ticket http://www.phing.info/trac/ticket/360
+ * Regression test for ticket original Trac ticket 360
  * - &amp;amp; transfers into & in new created task.
  *
  * @internal

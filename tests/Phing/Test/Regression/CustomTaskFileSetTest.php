@@ -23,7 +23,7 @@ namespace Phing\Test\Regression;
 use Phing\Test\Support\BuildFileTest;
 
 /**
- * Regression test for ticket http://www.phing.info/trac/ticket/337
+ * Regression test for ticket original Trac ticket 337
  * - "Cannot access protected property" error when using custom task that contains a fileset with include.
  *
  * @internal

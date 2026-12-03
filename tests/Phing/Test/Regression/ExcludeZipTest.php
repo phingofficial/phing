@@ -23,7 +23,7 @@ namespace Phing\Test\Regression;
 use Phing\Test\Support\BuildFileTest;
 
 /**
- * Regression test for ticket http://www.phing.info/trac/ticket/137
+ * Regression test for ticket original Trac ticket 137
  * - Excluded files may be included in Zip/Tar tasks.
  *
  * @requires extension zip

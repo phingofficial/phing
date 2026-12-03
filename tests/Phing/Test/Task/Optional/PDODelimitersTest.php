@@ -148,7 +148,7 @@ class PDODelimitersTest extends BuildFileTest
      * Checks that PDOSQLExecTask properly understands PostgreSQL dialect
      * (especially "dollar quoting") when working with 'pgsql:' URLs.
      *
-     * @see http://www.phing.info/trac/ticket/499
+     * @see original Trac ticket 499
      * @see http://www.postgresql.org/docs/9.0/interactive/sql-syntax-lexical.html#SQL-SYNTAX-DOLLAR-QUOTING
      */
     public function testRequest499(): void

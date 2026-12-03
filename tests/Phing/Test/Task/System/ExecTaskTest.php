@@ -318,7 +318,7 @@ class ExecTaskTest extends BuildFileTest
     }
 
     /**
-     * Inspired by {@link http://www.phing.info/trac/ticket/833}.
+     * Inspired by {@link original Trac ticket 833}.
      */
     public function testEscapedArg(): void
     {
