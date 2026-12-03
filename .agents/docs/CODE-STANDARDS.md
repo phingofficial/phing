@@ -31,3 +31,9 @@ Configuration: `phpstan.neon`, level 1. CI runs PHPStan against its configured p
 ```sh
 vendor/bin/phpstan --memory-limit=1G
 ```
+
+## Documentation
+- Wrap markdown prose and PHPDoc text to 80 columns using greedy wrapping. Never split a markdown link or an inline code span across a line break; a line that cannot be broken may exceed the limit. Avoid em dashes.
+
+## Versioning
+- Phing follows semantic versioning. Backwards compatible fixes can be pushed as part of a patch release. New features (that do not change existing API's, behavior, or extension points) can be pushed as part of a minor release. Modifications that change existing API's, behavior, or extension points can only be pushed as part of a major release.
