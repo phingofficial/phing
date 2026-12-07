@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project name="TarTaskTest" default="referenced">
+    <fileset id="build-file" dir="tar-tmp">
+        <include name="build.xml" />
+    </fileset>
+
+    <target name="referenced">
+        <tar compression="bzip2" destfile="tar-tmp/referenced.tar.bz2">
+            <fileset refid="build-file" />
+        </tar>
+    </target>
+
+    <target name="relative">
+        <tar compression="bzip2" destfile="tar-tmp/relative.tar.bz2">
+            <fileset dir="tar-tmp/relative">
+                <include name="input.txt" />
+            </fileset>
+        </tar>
+    </target>
+
+    <target name="basedir">
+        <tar compression="bzip2" destfile="tar-tmp/basedir.tar.bz2" basedir="tar-tmp" />
+    </target>
+
+    <target name="prefix">
+        <tar compression="bzip2" destfile="tar-tmp/prefix.tar.bz2" prefix="bundle">
+            <fileset refid="build-file" />
+        </tar>
+    </target>
+
+    <target name="nested">
+        <tar compression="bzip2" destfile="tar-tmp/nested.tar.bz2">
+            <tarfileset dir="tar-tmp" prefix="nested">
+                <include name="build.xml" />
+            </tarfileset>
+        </tar>
+    </target>
+</project>

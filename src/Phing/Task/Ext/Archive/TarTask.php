@@ -295,7 +295,10 @@ class TarTask extends MatchingTask
                 $fsBasedir = $fs->getDir($this->project);
                 $filesToTar = [];
                 for ($i = 0, $fcount = count($files); $i < $fcount; $i++) {
-                    $f = new File($fsBasedir, $files[$i]);
+                    $f = new File($files[$i]);
+                    if (!$f->isAbsolute()) {
+                        $f = new File($fsBasedir, $files[$i]);
+                    }
                     $filesToTar[] = $f->getAbsolutePath();
                     $this->log("Adding file " . $f->getPath() . " to archive.", Project::MSG_VERBOSE);
                 }
