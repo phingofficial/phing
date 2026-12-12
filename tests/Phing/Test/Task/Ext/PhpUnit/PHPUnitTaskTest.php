@@ -20,7 +20,11 @@
 
 namespace Phing\Test\Task\Ext\PhpUnit;
 
+use Phing\Io\File;
+use Phing\Task\Ext\PhpUnit\PHPUnitTask;
 use Phing\Test\Support\BuildFileTest;
+use ReflectionMethod;
+use ReflectionProperty;
 
 /**
  * Unit tests for PHPUnit task.
@@ -79,5 +83,17 @@ class PHPUnitTaskTest extends BuildFileTest
     {
         $this->expectNotToPerformAssertions();
         $this->executeTarget(__FUNCTION__);
+    }
+
+    public function testConfiguredListenerReceivesArguments(): void
+    {
+        $task = new PHPUnitTask();
+        $task->setProject($this->getProject());
+        $configuration = new File(PHING_TEST_BASE . '/etc/tasks/ext/phpunit/listener-arguments.xml');
+
+        (new ReflectionMethod($task, 'handlePHPUnitConfiguration'))->invoke($task, $configuration);
+
+        $listeners = (new ReflectionProperty($task, 'listeners'))->getValue($task);
+        $this->assertSame('expected', $listeners[0]->argument);
     }
 }

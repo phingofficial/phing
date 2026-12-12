@@ -1,0 +1,9 @@
+<phpunit>
+    <listeners>
+        <listener class="ArgumentListener" file="ArgumentListener.php">
+            <arguments>
+                <string>expected</string>
+            </arguments>
+        </listener>
+    </listeners>
+</phpunit>
