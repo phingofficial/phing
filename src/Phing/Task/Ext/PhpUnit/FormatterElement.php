@@ -86,7 +86,7 @@ class FormatterElement
     {
         $classNameNoDot = Phing::import($className);
 
-        $this->formatter = new $classNameNoDot();
+        $this->formatter = new $classNameNoDot($this->parent);
     }
 
     /**
