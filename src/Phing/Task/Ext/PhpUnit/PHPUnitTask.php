@@ -603,7 +603,7 @@ class PHPUnitTask extends Task
                 $formatter->setOutput($this->getDefaultOutput());
             }
 
-            $runner->addFormatter($formatter);
+            $runner->addFormatter(new PHPUnitFormatterListener9($formatter));
 
             $formatter->startTestRun();
         }

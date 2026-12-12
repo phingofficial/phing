@@ -20,14 +20,9 @@
 
 namespace Phing\Task\Ext\PhpUnit\Formatter;
 
-use Exception;
-use PHPUnit\Framework\AssertionFailedError;
-use PHPUnit\Framework\ExceptionWrapper;
-use PHPUnit\Framework\ExpectationFailedException;
-use PHPUnit\Framework\Test;
-use PHPUnit\Framework\TestSuite;
-use PHPUnit\Framework\Warning;
-use Throwable;
+use Phing\Task\Ext\PhpUnit\Result\TestInfo;
+use Phing\Task\Ext\PhpUnit\Result\TestProblem;
+use Phing\Task\Ext\PhpUnit\Result\TestSuiteInfo;
 
 /**
  * Prints plain text output of the test to a specified Writer.
@@ -55,26 +50,20 @@ class PlainPHPUnitResultFormatter extends PHPUnitResultFormatter
         return "testresults";
     }
 
-    /**
-     * @param TestSuite $suite
-     */
-    public function startTestSuite(TestSuite $suite): void
+    public function testSuiteStarted(TestSuiteInfo $suite): void
     {
-        parent::startTestSuite($suite);
+        parent::testSuiteStarted($suite);
 
         $this->inner = "";
     }
 
-    /**
-     * @param TestSuite $suite
-     */
-    public function endTestSuite(TestSuite $suite): void
+    public function testSuiteFinished(TestSuiteInfo $suite): void
     {
-        if ($suite->getName() === 'AllTests') {
+        if ($suite->name === 'AllTests') {
             return;
         }
 
-        $sb = "Testsuite: " . $suite->getName() . "\n";
+        $sb = "Testsuite: " . $suite->name . "\n";
         $sb .= "Tests run: " . $this->getRunCount();
         $sb .= ", Risky: " . $this->getRiskyCount();
         $sb .= ", Warnings: " . $this->getWarningCount();
@@ -89,105 +78,53 @@ class PlainPHPUnitResultFormatter extends PHPUnitResultFormatter
             $this->out->write($this->inner);
         }
 
-        parent::endTestSuite($suite);
+        parent::testSuiteFinished($suite);
     }
 
-    /**
-     * @param Test $test
-     * @param Exception $e
-     * @param float $time
-     */
-    public function addError(Test $test, Throwable $e, float $time): void
+    public function testErrored(TestInfo $test, TestProblem $problem, float $time): void
     {
-        parent::addError($test, $e, $time);
+        parent::testErrored($test, $problem, $time);
 
-        $this->formatError("ERROR", $test, $e);
+        $this->formatError("ERROR", $test, $problem);
     }
 
-    /**
-     * @param Test $test
-     * @param AssertionFailedError $e
-     * @param float $time
-     */
-    public function addFailure(
-        Test $test,
-        AssertionFailedError $e,
-        float $time
-    ): void {
-        parent::addFailure($test, $e, $time);
-        $this->formatError("FAILED", $test, $e);
-    }
-
-    /**
-     * @param Test $test
-     * @param AssertionFailedError $e
-     * @param float $time
-     */
-    public function addWarning(Test $test, Warning $e, float $time): void
+    public function testFailed(TestInfo $test, TestProblem $problem, float $time): void
     {
-        parent::addWarning($test, $e, $time);
-        $this->formatError("WARNING", $test, $e);
+        parent::testFailed($test, $problem, $time);
+        $this->formatError("FAILED", $test, $problem);
     }
 
-    /**
-     * @param Test $test
-     * @param AssertionFailedError $e
-     * @param float $time
-     */
-    public function addRiskyTest(Test $test, Throwable $e, float $time): void
+    public function testWarned(TestInfo $test, TestProblem $problem, float $time): void
     {
-        parent::addRiskyTest($test, $e, $time);
-        $this->formatError("RISKY", $test, $e);
+        parent::testWarned($test, $problem, $time);
+        $this->formatError("WARNING", $test, $problem);
     }
 
-    /**
-     * @param Test $test
-     * @param Exception $e
-     * @param float $time
-     */
-    public function addIncompleteTest(Test $test, Throwable $e, float $time): void
+    public function testConsideredRisky(TestInfo $test, TestProblem $problem, float $time): void
     {
-        parent::addIncompleteTest($test, $e, $time);
+        parent::testConsideredRisky($test, $problem, $time);
+        $this->formatError("RISKY", $test, $problem);
+    }
+
+    public function testMarkedIncomplete(TestInfo $test, TestProblem $problem, float $time): void
+    {
+        parent::testMarkedIncomplete($test, $problem, $time);
 
         $this->formatError("INCOMPLETE", $test);
     }
 
-    /**
-     * @param Test $test
-     * @param Exception $e
-     * @param float $time
-     */
-    public function addSkippedTest(Test $test, Throwable $e, float $time): void
+    public function testSkipped(TestInfo $test, TestProblem $problem, float $time): void
     {
-        parent::addSkippedTest($test, $e, $time);
+        parent::testSkipped($test, $problem, $time);
         $this->formatError("SKIPPED", $test);
     }
 
-    /**
-     * @param $type
-     * @param Test $test
-     * @param Exception|null $e
-     */
-    private function formatError($type, Test $test, ?Exception $e = null)
+    private function formatError(string $type, TestInfo $test, ?TestProblem $problem = null): void
     {
-        if ($test != null) {
-            $this->endTest($test, time());
-        }
+        $this->inner .= $test->name . " " . $type . "\n";
 
-        $this->inner .= $test->getName() . " " . $type . "\n";
-
-        if ($e !== null) {
-            if ($e instanceof ExceptionWrapper) {
-                $this->inner .= $e->getPreviousWrapped() ? $e->getPreviousWrapped()->getMessage() : $e->getMessage();
-            } else {
-                $this->inner .= $e->getMessage();
-            }
-
-            if ($e instanceof ExpectationFailedException && $e->getComparisonFailure()) {
-                $this->inner .= $e->getComparisonFailure()->getDiff();
-            }
-
-            $this->inner .= "\n";
+        if ($problem !== null) {
+            $this->inner .= $problem->message . $problem->diff . "\n";
         }
     }
 

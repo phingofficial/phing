@@ -21,8 +21,8 @@
 namespace Phing\Task\Ext\PhpUnit\Formatter;
 
 use Phing\Task\Ext\PhpUnit\PHPUnitTask;
-use PHPUnit\Framework\TestResult;
 use PHPUnit\Runner\Version;
+use SebastianBergmann\CodeCoverage\CodeCoverage;
 
 /**
  * Prints Clover XML output of the test
@@ -32,10 +32,7 @@ use PHPUnit\Runner\Version;
  */
 class CloverPHPUnitResultFormatter extends PHPUnitResultFormatter
 {
-    /**
-     * @var TestResult
-     */
-    private $result = null;
+    private ?CodeCoverage $coverage = null;
 
     /**
      * PHPUnit version
@@ -70,17 +67,14 @@ class CloverPHPUnitResultFormatter extends PHPUnitResultFormatter
         return "clover-coverage";
     }
 
-    /**
-     * @param TestResult $result
-     */
-    public function processResult(TestResult $result)
+    public function processCodeCoverage(?CodeCoverage $coverage): void
     {
-        $this->result = $result;
+        $this->coverage = $coverage;
     }
 
     public function endTestRun()
     {
-        $coverage = $this->result->getCodeCoverage();
+        $coverage = $this->coverage;
 
         if (!empty($coverage)) {
             $cloverClass = '\SebastianBergmann\CodeCoverage\Report\Clover';

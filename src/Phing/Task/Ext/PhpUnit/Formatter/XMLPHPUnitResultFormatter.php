@@ -20,14 +20,11 @@
 
 namespace Phing\Task\Ext\PhpUnit\Formatter;
 
-use Exception;
-use Phing\Task\Ext\PhpUnit\JUnit;
+use Phing\Task\Ext\PhpUnit\JUnitXmlWriter;
 use Phing\Task\Ext\PhpUnit\PHPUnitTask;
-use PHPUnit\Framework\AssertionFailedError;
-use PHPUnit\Framework\Test;
-use PHPUnit\Framework\TestSuite;
-use PHPUnit\Framework\Warning;
-use Throwable;
+use Phing\Task\Ext\PhpUnit\Result\TestInfo;
+use Phing\Task\Ext\PhpUnit\Result\TestProblem;
+use Phing\Task\Ext\PhpUnit\Result\TestSuiteInfo;
 
 /**
  * Prints XML output of the test to a specified Writer
@@ -38,10 +35,7 @@ use Throwable;
  */
 class XMLPHPUnitResultFormatter extends PHPUnitResultFormatter
 {
-    /**
-     * @var JUnit
-     */
-    private $logger = null;
+    private JUnitXmlWriter $logger;
 
     /**
      * @param PHPUnitTask $parentTask
@@ -52,8 +46,7 @@ class XMLPHPUnitResultFormatter extends PHPUnitResultFormatter
 
         $logIncompleteSkipped = $parentTask->getHaltonincomplete() || $parentTask->getHaltonskipped();
 
-        $this->logger = new JUnit(null, $logIncompleteSkipped);
-        $this->logger->setWriteDocument(false);
+        $this->logger = new JUnitXmlWriter($logIncompleteSkipped);
     }
 
     /**
@@ -72,96 +65,60 @@ class XMLPHPUnitResultFormatter extends PHPUnitResultFormatter
         return "testsuites";
     }
 
-    /**
-     * @param TestSuite $suite
-     */
-    public function startTestSuite(TestSuite $suite): void
+    public function testSuiteStarted(TestSuiteInfo $suite): void
     {
-        parent::startTestSuite($suite);
+        parent::testSuiteStarted($suite);
 
         $this->logger->startTestSuite($suite);
     }
 
-    /**
-     * @param TestSuite $suite
-     */
-    public function endTestSuite(TestSuite $suite): void
+    public function testSuiteFinished(TestSuiteInfo $suite): void
     {
-        parent::endTestSuite($suite);
+        parent::testSuiteFinished($suite);
 
-        $this->logger->endTestSuite($suite);
+        $this->logger->endTestSuite();
     }
 
-    /**
-     * @param Test $test
-     */
-    public function startTest(Test $test): void
+    public function testStarted(TestInfo $test): void
     {
-        parent::startTest($test);
+        parent::testStarted($test);
 
         $this->logger->startTest($test);
     }
 
-    /**
-     * @param Test $test
-     * @param float $time
-     */
-    public function endTest(Test $test, float $time): void
+    public function testFinished(TestInfo $test, float $time, int $assertions, string $output): void
     {
-        parent::endTest($test, $time);
+        parent::testFinished($test, $time, $assertions, $output);
 
-        $this->logger->endTest($test, $time);
+        $this->logger->endTest($time, $assertions, $output);
     }
 
-    /**
-     * @param Test $test
-     * @param Exception $e
-     * @param float $time
-     */
-    public function addError(Test $test, Throwable $e, float $time): void
+    public function testErrored(TestInfo $test, TestProblem $problem, float $time): void
     {
-        parent::addError($test, $e, $time);
+        parent::testErrored($test, $problem, $time);
 
-        $this->logger->addError($test, $e, $time);
+        $this->logger->addError($test, $problem);
     }
 
-    /**
-     * @param Test $test
-     * @param AssertionFailedError $e
-     * @param float $time
-     */
-    public function addFailure(
-        Test $test,
-        AssertionFailedError $e,
-        float $time
-    ): void {
-        parent::addFailure($test, $e, $time);
+    public function testFailed(TestInfo $test, TestProblem $problem, float $time): void
+    {
+        parent::testFailed($test, $problem, $time);
 
-        $this->logger->addFailure($test, $e, $time);
+        $this->logger->addFailure($test, $problem);
     }
 
-    /**
-     * @param Test $test
-     * @param AssertionFailedError $e
-     * @param float $time
-     */
-    public function addWarning(Test $test, Warning $e, float $time): void
+    public function testWarned(TestInfo $test, TestProblem $problem, float $time): void
     {
-        parent::addWarning($test, $e, $time);
+        parent::testWarned($test, $problem, $time);
 
-        $this->logger->addWarning($test, $e, $time);
+        $this->logger->addWarning($test, $problem);
     }
 
-    /**
-     * @param Test $test
-     * @param Exception $e
-     * @param float $time
-     */
-    public function addIncompleteTest(Test $test, Throwable $e, float $time): void
+    public function testMarkedIncomplete(TestInfo $test, TestProblem $problem, float $time): void
     {
-        parent::addIncompleteTest($test, $e, $time);
+        parent::testMarkedIncomplete($test, $problem, $time);
 
-        $this->logger->addIncompleteTest($test, $e, $time);
+        $this->logger->addIncomplete();
     }
 
     public function endTestRun()
