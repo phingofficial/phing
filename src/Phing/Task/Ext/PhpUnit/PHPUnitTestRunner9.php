@@ -59,6 +59,7 @@ class PHPUnitTestRunner9 implements \PHPUnit\Runner\TestHook, \PHPUnit\Framework
     private $lastSkippedMessage = '';
     private $lastRiskyMessage = '';
     private $formatters = [];
+    private $listeners = [];
 
     /**
      * @var \SebastianBergmann\CodeCoverage\CodeCoverage
@@ -119,6 +120,11 @@ class PHPUnitTestRunner9 implements \PHPUnit\Runner\TestHook, \PHPUnit\Framework
         $this->formatters[] = $formatter;
     }
 
+    public function addListener(\PHPUnit\Framework\TestListener $listener): void
+    {
+        $this->listeners[] = $listener;
+    }
+
     /**
      * @param $level
      * @param $message
@@ -163,6 +169,10 @@ class PHPUnitTestRunner9 implements \PHPUnit\Runner\TestHook, \PHPUnit\Framework
 
         foreach ($this->formatters as $formatter) {
             $res->addListener($formatter);
+        }
+
+        foreach ($this->listeners as $listener) {
+            $res->addListener($listener);
         }
 
         /* Set PHPUnit error handler */
