@@ -184,7 +184,7 @@ class PHPUnitTask extends Task
      */
     public function setWarningproperty($value)
     {
-        $this->riskyproperty = $value;
+        $this->warningproperty = $value;
     }
 
     /**
