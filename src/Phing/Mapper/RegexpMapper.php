@@ -128,9 +128,7 @@ class RegexpMapper implements FileNameMapper
     public function main($sourceFileName)
     {
         if ($this->handleDirSep) {
-            if (false !== strpos('\\', $sourceFileName)) {
-                $sourceFileName = str_replace('\\', '/', $sourceFileName);
-            }
+            $sourceFileName = str_replace('\\', '/', $sourceFileName);
         }
         if (null === $this->reg || null === $this->to || !$this->reg->matches((string) $sourceFileName)) {
             return null;
