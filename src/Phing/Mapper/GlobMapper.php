@@ -210,9 +210,7 @@ class GlobMapper implements FileNameMapper
             $name = strtolower($name);
         }
         if ($this->handleDirSep) {
-            if (false !== strpos('\\', $name)) {
-                $name = str_replace('\\', '/', $name);
-            }
+            $name = str_replace('\\', '/', $name);
         }
 
         return $name;
