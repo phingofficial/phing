@@ -35,7 +35,7 @@ class ReplaceTokensWithFileTest extends BuildFileTest
     }
 
     /**
-     * Inspired by ticket #798 - http://www.phing.info/trac/ticket/798.
+     * Inspired by ticket #798 - original Trac ticket 798.
      */
     public function testPostfix(): void
     {
@@ -47,7 +47,7 @@ class ReplaceTokensWithFileTest extends BuildFileTest
     }
 
     /**
-     * Inspired by ticket #1046 - http://www.phing.info/trac/ticket/1046.
+     * Inspired by ticket #1046 - original Trac ticket 1046.
      */
     public function testSlashInToken(): void
     {

@@ -52,7 +52,7 @@ class CopyTaskTest extends BuildFileTest
     }
 
     /**
-     * Test for {@link http://www.phing.info/trac/ticket/981}
+     * Test for {@link original Trac ticket 981}
      * FileUtil::copyFile(): preserveLastModified causes
      * empty symlink target file.
      */
@@ -64,7 +64,7 @@ class CopyTaskTest extends BuildFileTest
     }
 
     /**
-     * Regression test for ticket {@link http://www.phing.info/trac/ticket/229}
+     * Regression test for ticket {@link original Trac ticket 229}
      * - CopyTask should accept filelist subelement.
      */
     public function testCopyFileList(): void

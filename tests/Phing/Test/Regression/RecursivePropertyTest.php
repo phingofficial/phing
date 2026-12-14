@@ -23,7 +23,7 @@ namespace Phing\Test\Regression;
 use Phing\Test\Support\BuildFileTest;
 
 /**
- * Regression test for ticket http://www.phing.info/trac/ticket/269
+ * Regression test for ticket original Trac ticket 269
  * - Allow properties to be recursively named.
  *
  * @internal

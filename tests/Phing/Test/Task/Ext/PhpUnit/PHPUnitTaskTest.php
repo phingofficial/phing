@@ -20,7 +20,11 @@
 
 namespace Phing\Test\Task\Ext\PhpUnit;
 
+use Phing\Io\File;
+use Phing\Task\Ext\PhpUnit\PHPUnitTask;
 use Phing\Test\Support\BuildFileTest;
+use ReflectionMethod;
+use ReflectionProperty;
 
 /**
  * Unit tests for PHPUnit task.
@@ -37,7 +41,7 @@ class PHPUnitTaskTest extends BuildFileTest
     }
 
     /**
-     * Regression test for http://www.phing.info/trac/ticket/655
+     * Regression test for original Trac ticket 655
      * "PlainPHPUnitResultFormatter does not display errors if dataProvider was used".
      */
     public function testPlainFormatterDataProvider(): void
@@ -47,7 +51,7 @@ class PHPUnitTaskTest extends BuildFileTest
     }
 
     /**
-     * Regression test for ticket http://www.phing.info/trac/ticket/363
+     * Regression test for ticket original Trac ticket 363
      * "PHPUnit task fails with formatter type 'xml'".
      */
     public function testXmlFormatter(): void
@@ -57,7 +61,7 @@ class PHPUnitTaskTest extends BuildFileTest
     }
 
     /**
-     * Regression test for ticket http://www.phing.info/trac/ticket/893.
+     * Regression test for ticket original Trac ticket 893.
      */
     public function testDoubleAutoloader(): void
     {
@@ -65,7 +69,7 @@ class PHPUnitTaskTest extends BuildFileTest
     }
 
     /**
-     * Regression test for ticket http://www.phing.info/trac/ticket/945.
+     * Regression test for ticket original Trac ticket 945.
      */
     public function testShouldNotIgnoreFailuresAfterError(): void
     {
@@ -73,11 +77,23 @@ class PHPUnitTaskTest extends BuildFileTest
     }
 
     /**
-     * Regression test for ticket http://www.phing.info/trac/ticket/1159.
+     * Regression test for ticket original Trac ticket 1159.
      */
     public function testExcludeGroups(): void
     {
         $this->expectNotToPerformAssertions();
         $this->executeTarget(__FUNCTION__);
+    }
+
+    public function testConfiguredListenerReceivesArguments(): void
+    {
+        $task = new PHPUnitTask();
+        $task->setProject($this->getProject());
+        $configuration = new File(PHING_TEST_BASE . '/etc/tasks/ext/phpunit/listener-arguments.xml');
+
+        (new ReflectionMethod($task, 'handlePHPUnitConfiguration'))->invoke($task, $configuration);
+
+        $listeners = (new ReflectionProperty($task, 'listeners'))->getValue($task);
+        $this->assertSame('expected', $listeners[0]->argument);
     }
 }

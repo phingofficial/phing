@@ -20,10 +20,10 @@
 
 namespace Phing\Test\Io;
 
-use org\bovigo\vfs\vfsStream;
 use Phing\Io\File;
 use Phing\Io\IniFileParser;
 use Phing\Io\IOException;
+use Phing\Phing;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -34,15 +34,20 @@ use PHPUnit\Framework\TestCase;
 class IniFileParserTest extends TestCase
 {
     private $parser;
-    private $root;
+    private $file;
 
     protected function setUp(): void
     {
-        if (! class_exists(vfsStream::class)) {
-            $this->markTestSkipped('This test depends on the mikey179/vfsstream package being installed.');
-        }
         $this->parser = new IniFileParser();
-        $this->root = vfsStream::setUp();
+        Phing::setProperty('host.fstype', DIRECTORY_SEPARATOR === '\\' ? 'WINDOWS' : 'UNIX');
+        $this->file = tempnam(__DIR__, 'phing-ini-');
+    }
+
+    protected function tearDown(): void
+    {
+        if ($this->file !== false && file_exists($this->file)) {
+            unlink($this->file);
+        }
     }
 
     /**
@@ -59,10 +64,9 @@ class IniFileParserTest extends TestCase
     #[\PHPUnit\Framework\Attributes\DataProvider('provideIniFilesProvider')]
     public function testParseFile($data, $expected): void
     {
-        $file = $this->root->url() . '/test';
-        file_put_contents($file, $data);
+        file_put_contents($this->file, $data);
 
-        $phingFile = new File($file);
+        $phingFile = new File($this->file);
         $this->assertSame($expected, $this->parser->parseFile($phingFile));
     }
 

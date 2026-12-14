@@ -24,7 +24,7 @@ use Phing\Io\File;
 use Phing\Test\Support\BuildFileTest;
 
 /**
- * Regression test for ticket http://www.phing.info/trac/ticket/252
+ * Regression test for ticket original Trac ticket 252
  * - foreach on a fileset.
  *
  * @internal

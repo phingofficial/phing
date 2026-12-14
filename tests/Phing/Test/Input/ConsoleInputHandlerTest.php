@@ -25,6 +25,7 @@ use Phing\Input\InputRequest;
 use Phing\Input\MultipleChoiceInputRequest;
 use Phing\Input\YesNoInputRequest;
 use PHPUnit\Framework\TestCase;
+use Symfony\Component\Console\Helper\QuestionHelper;
 use Symfony\Component\Console\Output\NullOutput;
 
 /**
@@ -32,6 +33,13 @@ use Symfony\Component\Console\Output\NullOutput;
  */
 class ConsoleInputHandlerTest extends TestCase
 {
+    public static function setUpBeforeClass(): void
+    {
+        // In a terminal, Symfony otherwise switches to stty-based input,
+        // which ignores that these tests read from a memory stream
+        QuestionHelper::disableStty();
+    }
+
     public function testDefaultValue(): void
     {
         $inputStream = $this->createStream([' ']);

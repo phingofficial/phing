@@ -29,7 +29,7 @@ namespace Phing\Task\System\Pdo;
  *
  * @author  Alexey Borzov <avb@php.net>
  *
- * @see    http://www.phing.info/trac/ticket/499
+ * @see    original Trac ticket 499
  * @see    http://www.postgresql.org/docs/current/interactive/sql-syntax-lexical.html#SQL-SYNTAX-DOLLAR-QUOTING
  */
 class PgsqlPDOQuerySplitter extends PDOQuerySplitter

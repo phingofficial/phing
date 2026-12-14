@@ -28,7 +28,7 @@ END;
 $function$
 language plpgsql;
 
--- straight from http://www.phing.info/trac/attachment/ticket/499
+-- straight from original Trac ticket 499
 CREATE FUNCTION phingPDOtest() RETURNS "trigger"
     AS $_X$
 if (1)

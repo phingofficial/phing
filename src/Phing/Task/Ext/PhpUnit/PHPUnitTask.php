@@ -184,7 +184,7 @@ class PHPUnitTask extends Task
      */
     public function setWarningproperty($value)
     {
-        $this->riskyproperty = $value;
+        $this->warningproperty = $value;
     }
 
     /**
@@ -426,16 +426,12 @@ class PHPUnitTask extends Task
             }
 
             if (class_exists($listener->className())) {
-                if ($listener->hasArguments()) {
-                    $listener = (new $listener->className())();
-                } else {
-                    $listenerClass = new ReflectionClass(
-                        $listener->className()
-                    );
-                    $listener = $listenerClass->newInstanceArgs(
-                        $listener->arguments()
-                    );
-                }
+                $listenerClass = new ReflectionClass(
+                    $listener->className()
+                );
+                $listener = $listenerClass->newInstanceArgs(
+                    $listener->arguments()
+                );
 
                 if ($listener instanceof \PHPUnit\Framework\TestListener) {
                     $this->addListener($listener);
@@ -607,7 +603,7 @@ class PHPUnitTask extends Task
                 $formatter->setOutput($this->getDefaultOutput());
             }
 
-            $runner->addFormatter($formatter);
+            $runner->addFormatter(new PHPUnitFormatterListener9($formatter));
 
             $formatter->startTestRun();
         }

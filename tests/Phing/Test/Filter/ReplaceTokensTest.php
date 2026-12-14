@@ -23,7 +23,7 @@ namespace Phing\Test\Filter;
 use Phing\Test\Support\BuildFileTest;
 
 /**
- * Regression test for ticket http://www.phing.info/trac/ticket/376
+ * Regression test for ticket original Trac ticket 376
  * - ReplaceToken boolean problems.
  *
  * @internal

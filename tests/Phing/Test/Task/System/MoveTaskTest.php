@@ -66,7 +66,7 @@ class MoveTaskTest extends BuildFileTest
     }
 
     /**
-     * Regression test for ticket {@link http://www.phing.info/trac/ticket/582}
+     * Regression test for ticket {@link original Trac ticket 582}
      * - Add haltonerror attribute to copy/move tasks.
      */
     public function testIgnoreErrors(): void
@@ -76,7 +76,7 @@ class MoveTaskTest extends BuildFileTest
     }
 
     /**
-     * Regression test for ticket {@link http://www.phing.info/trac/ticket/307}
+     * Regression test for ticket {@link original Trac ticket 307}
      * - Replaceregexp filter works in Copy task but not Move task.
      */
     public function testReplaceRegexp(): void

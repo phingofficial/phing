@@ -24,7 +24,7 @@ use Phing\Io\File;
 use Phing\Test\Support\BuildFileTest;
 
 /**
- * Regression test for ticket http://www.phing.info/trac/ticket/745
+ * Regression test for ticket original Trac ticket 745
  * - MkdirTask mode param mistake.
  *
  * @internal
