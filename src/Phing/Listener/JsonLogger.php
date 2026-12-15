@@ -106,7 +106,7 @@ class JsonLogger extends XmlLogger
             }
 
             $textcontent = trim((string) $xmlnode);
-            if (count($textcontent) > 0) {
+            if (strlen($textcontent) > 0) {
                 $jsnode['_'] = $textcontent;
             }
 
