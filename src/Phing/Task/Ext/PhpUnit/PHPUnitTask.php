@@ -26,7 +26,9 @@ use Phing\Io\FileWriter;
 use Phing\Io\LogWriter;
 use Phing\Io\File;
 use Phing\Task;
+use Phing\Task\Ext\PhpUnit\Formatter\PHPUnitResultFormatter;
 use PHPUnit\Framework\TestSuite;
+use PHPUnit\Runner\Version;
 use PHPUnit\TextUI\XmlConfiguration\Loader;
 use ReflectionException;
 use ReflectionClass;
@@ -126,6 +128,15 @@ class PHPUnitTask extends Task
         ) {
             throw new BuildException("Phing only supports PHPUnit 9+");
         }
+
+        if (!in_array($this->phpunitMajorVersion(), [9, 11], true)) {
+            throw new BuildException('Phing supports PHPUnit 9 and 11, found PHPUnit ' . Version::id());
+        }
+    }
+
+    private function phpunitMajorVersion(): int
+    {
+        return (int) Version::id();
     }
 
     /**
@@ -455,6 +466,15 @@ class PHPUnitTask extends Task
         }
 
         $this->loadPHPUnit();
+
+        if ($this->phpunitMajorVersion() === 11) {
+            $autoloadSave = spl_autoload_functions();
+            $this->executePhpunit11();
+            $this->finishRun($autoloadSave);
+
+            return;
+        }
+
         $suite = new \PHPUnit\Framework\TestSuite('AllTests');
         $autoloadSave = spl_autoload_functions();
 
@@ -474,20 +494,22 @@ class PHPUnitTask extends Task
             }
         }
 
-        if ($this->printsummary) {
-            $fe = new FormatterElement();
-            $fe->setParent($this);
-            $fe->setType("summary");
-            $fe->setUseFile(false);
-            $this->formatters[] = $fe;
-        }
+        $this->addSummaryFormatter();
 
         foreach ($this->batchtests as $batchTest) {
             $this->appendBatchTestToTestSuite($batchTest, $suite);
         }
 
         $this->execute($suite);
+        $this->finishRun($autoloadSave);
+    }
 
+    /**
+     * @param callable[]|false $autoloadSave autoloaders to restore
+     * @throws BuildException when tests failed and the task halts on them
+     */
+    private function finishRun(array|false $autoloadSave): void
+    {
         if ($this->testfailed) {
             throw new BuildException("Test(s) failed: " . $this->testfailuremessage);
         }
@@ -504,6 +526,56 @@ class PHPUnitTask extends Task
                 spl_autoload_register($autoload);
             }
         }
+    }
+
+    private function addSummaryFormatter(): void
+    {
+        if ($this->printsummary) {
+            $fe = new FormatterElement();
+            $fe->setParent($this);
+            $fe->setType("summary");
+            $fe->setUseFile(false);
+            $this->formatters[] = $fe;
+        }
+    }
+
+    /**
+     * @throws BuildException
+     */
+    private function executePhpunit11(): void
+    {
+        $runner = new PHPUnitTestRunner11(
+            $this->project,
+            $this->groups,
+            $this->excludeGroups,
+            (bool) $this->processIsolation,
+            (bool) $this->codecoverage
+        );
+
+        $runner->configure($this->configuration?->getAbsolutePath(), (string) $this->bootstrap);
+        $runner->applyConfigurationTo($this);
+        $runner->setUseCustomErrorHandler((bool) $this->usecustomerrorhandler);
+
+        if ($this->bootstrap) {
+            include $this->bootstrap;
+        }
+
+        $this->addSummaryFormatter();
+
+        foreach ($this->batchtests as $batchTest) {
+            foreach ($batchTest->elements() as $element) {
+                $runner->addTestClass($element);
+            }
+        }
+
+        foreach ($this->startFormatters() as $formatter) {
+            $runner->addFormatter($formatter);
+        }
+
+        $runner->run();
+
+        $this->endFormatters();
+        $this->processRunnerResult($runner);
     }
 
     /**
@@ -586,6 +658,26 @@ class PHPUnitTask extends Task
             $runner->addListener($listener);
         }
 
+        foreach ($this->startFormatters() as $formatter) {
+            $runner->addFormatter(new PHPUnitFormatterListener9($formatter));
+        }
+
+        $runner->run($suite);
+
+        $this->endFormatters();
+        $this->processRunnerResult($runner);
+    }
+
+    /**
+     * Connects each formatter to its output and starts its test run.
+     *
+     * @return PHPUnitResultFormatter[]
+     * @throws BuildException
+     */
+    private function startFormatters(): array
+    {
+        $formatters = [];
+
         foreach ($this->formatters as $fe) {
             $formatter = $fe->getFormatter();
 
@@ -603,18 +695,26 @@ class PHPUnitTask extends Task
                 $formatter->setOutput($this->getDefaultOutput());
             }
 
-            $runner->addFormatter(new PHPUnitFormatterListener9($formatter));
-
             $formatter->startTestRun();
+            $formatters[] = $formatter;
         }
 
-        $runner->run($suite);
+        return $formatters;
+    }
 
+    private function endFormatters(): void
+    {
         foreach ($this->formatters as $fe) {
             $formatter = $fe->getFormatter();
             $formatter->endTestRun();
         }
+    }
 
+    /**
+     * Sets the result properties and decides whether the task fails.
+     */
+    private function processRunnerResult(PHPUnitTestRunner9|PHPUnitTestRunner11 $runner): void
+    {
         if ($runner->hasErrors()) {
             if ($this->errorproperty) {
                 $this->project->setNewProperty($this->errorproperty, true);
