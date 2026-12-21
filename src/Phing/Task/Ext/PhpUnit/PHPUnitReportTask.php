@@ -218,30 +218,16 @@ class PHPUnitReportTask extends Task
 
         $xp = new \DOMXPath($document);
 
-        $nodes = $xp->query("/testsuites/testsuite/testsuite/testsuite");
+        // A test class's suite has a file or test cases of its own; its data
+        // provider suites stay inside it, and the containers are removed.
+        $isClass = '@file or testcase';
+        $classes = $xp->query("//testsuite[$isClass][not(ancestor::testsuite[$isClass])]");
+        $containers = $xp->query("/testsuites/testsuite[not($isClass)]");
 
-        if ($nodes->length === 0) {
-            $nodes = $xp->query("/testsuites/testsuite");
+        $this->handleChildren($rootElement, $classes);
 
-            foreach ($nodes as $node) {
-                $children = $xp->query("./testsuite", $node);
-
-                if ($children->length) {
-                    $this->handleChildren($rootElement, $children);
-                    $rootElement->removeChild($node);
-                }
-            }
-        } else {
-            $nodes = $xp->query("/testsuites/testsuite/testsuite");
-
-            foreach ($nodes as $node) {
-                $children = $xp->query("./testsuite", $node);
-
-                if ($children->length) {
-                    $this->handleChildren($rootElement, $children);
-                    $node->parentNode->removeChild($node);
-                }
-            }
+        foreach ($containers as $container) {
+            $rootElement->removeChild($container);
         }
     }
 
