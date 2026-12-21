@@ -92,6 +92,44 @@ class HttpGetTaskTest extends BaseHttpTaskTest
         $this->executeTarget('rmdir');
     }
 
+    /**
+     * The filename from Content-Disposition is used whatever the disposition type,
+     * and the type is matched case-insensitively (RFC 6266).
+     *
+     * @dataProvider dispositionProvider
+     */
+    public function testFilenameFromContentDisposition(string $disposition): void
+    {
+        $this->executeTarget('mkdir');
+
+        $this->createMockHandler(
+            [
+                new Response(200, ['Content-Disposition' => $disposition], 'Named by Content-Disposition'),
+            ]
+        );
+        $this->executeTarget('disposition');
+
+        $this->assertStringEqualsFile(
+            PHING_TEST_BASE . '/tmp/httpget/disposition.txt',
+            'Named by Content-Disposition'
+        );
+        $this->assertFileDoesNotExist(PHING_TEST_BASE . '/tmp/httpget/foo.bar');
+
+        $this->executeTarget('rmdir');
+    }
+
+    public static function dispositionProvider(): array
+    {
+        return [
+            'attachment lowercase' => ['attachment; filename="disposition.txt"'],
+            'attachment uppercase' => ['ATTACHMENT; filename="disposition.txt"'],
+            'attachment title case' => ['Attachment; filename="disposition.txt"'],
+            'inline lowercase' => ['inline; filename="disposition.txt"'],
+            'inline uppercase' => ['INLINE; filename="disposition.txt"'],
+            'inline title case' => ['Inline; filename="disposition.txt"'],
+        ];
+    }
+
     public function testExplicitConfiguration(): void
     {
         $this->createMockHandler([new Response(404, [], '')]);
