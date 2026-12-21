@@ -14,12 +14,12 @@
   or in the existing `tests/etc` fixture tree, following nearby tests.
 - Name test classes with the `Test` suffix and test methods with the `test`
   prefix. Prefer descriptive names and typed method signatures for new tests.
-- PHPUnit data providers should be static and referenced with
-  `PHPUnit\\Framework\\Attributes\\DataProvider`. This attribute form is
-  supported by the project's PHPUnit 9.6 baseline. Existing tests often also
-  retain a redundant `@dataProvider` docblock; use the attribute for new tests
-  and avoid adding a duplicate docblock. Keep other PHPUnit APIs compatible with
-  PHPUnit 9.6.
+- PHPUnit data providers should be static and referenced with both a
+  `@dataProvider` docblock and a
+  `#[\PHPUnit\Framework\Attributes\DataProvider(...)]` attribute naming the same
+  method. The project's PHPUnit 9.6 baseline only reads the docblock, because
+  the attribute class does not exist before PHPUnit 10; PHPUnit 10 and later
+  read the attribute. Keep other PHPUnit APIs compatible with PHPUnit 9.6.
 - Tests can modify files, environment, global state, or Phing's static state.
   Follow the cleanup and setup pattern of nearby tests, and avoid leaving
   generated artifacts behind.

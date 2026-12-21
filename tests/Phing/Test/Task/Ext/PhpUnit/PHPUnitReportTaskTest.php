@@ -17,18 +17,7 @@ class PHPUnitReportTaskTest extends TestCase
      */
     public function testNormalizeReportWithWhitespaceAndMultipleContainers(string $xml): void
     {
-        $document = new DOMDocument();
-        $document->loadXML($xml);
-
-        $task = new class extends PHPUnitReportTask {
-            public function normalize(DOMDocument $document): void
-            {
-                $this->fixDocument($document);
-            }
-        };
-        $task->normalize($document);
-
-        $xpath = new DOMXPath($document);
+        $xpath = $this->normalize($xml);
         $this->assertSame(2, $xpath->query('/testsuites/testsuite[@package="Example"]')->length);
         $this->assertSame(2, $xpath->query('/testsuites/testsuite/testcase')->length);
         $this->assertSame(0, $xpath->query('/testsuites/testsuite/testsuite')->length);
@@ -48,5 +37,51 @@ class PHPUnitReportTaskTest extends TestCase
         }
 
         return $documents;
+    }
+
+    /**
+     * @dataProvider dataProviderReportDocuments
+     */
+    #[\PHPUnit\Framework\Attributes\DataProvider('dataProviderReportDocuments')]
+    public function testNormalizeReportKeepsTestsOfClassWithDataProvider(string $xml): void
+    {
+        $xpath = $this->normalize($xml);
+        $this->assertSame(['MixTest'], array_map(
+            fn ($suite) => $suite->getAttribute('name'),
+            iterator_to_array($xpath->query('/testsuites/testsuite'))
+        ));
+        $this->assertEquals(3, $xpath->evaluate('sum(/testsuites/testsuite/@tests)'));
+        $listed = '/testsuites/testsuite/testcase | /testsuites/testsuite/testsuite/testcase';
+        $this->assertSame(3, $xpath->query($listed)->length);
+    }
+
+    public static function dataProviderReportDocuments(): array
+    {
+        $class = '<testsuite name="MixTest" file="MixTest.php" tests="3"><testcase name="testBroken"/>'
+            . '<testsuite name="MixTest::testData" tests="2"><testcase name="a"/><testcase name="b"/></testsuite>'
+            . '</testsuite>';
+        $container = fn ($content) => "<testsuite name=\"\" tests=\"3\">{$content}</testsuite>";
+
+        return [
+            'single class' => ["<testsuites>{$class}</testsuites>"],
+            'one container' => ['<testsuites>' . $container($class) . '</testsuites>'],
+            'two containers' => ['<testsuites>' . $container($container($class)) . '</testsuites>'],
+        ];
+    }
+
+    private function normalize(string $xml): DOMXPath
+    {
+        $document = new DOMDocument();
+        $document->loadXML($xml);
+
+        $task = new class extends PHPUnitReportTask {
+            public function normalize(DOMDocument $document): void
+            {
+                $this->fixDocument($document);
+            }
+        };
+        $task->normalize($document);
+
+        return new DOMXPath($document);
     }
 }

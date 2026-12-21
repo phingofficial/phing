@@ -48,7 +48,7 @@
     },
     "config": {
         "platform": {
-            "php": "8.2.36"
+            "php": "8.2.37"
         },
         "preferred-install": "dist",
         "sort-packages": true,
