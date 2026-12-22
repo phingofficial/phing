@@ -60,6 +60,17 @@ jobs:
         php: [ '8.2', '8.3', '8.4', '8.5', '8.6' ]
         dependencies: [ 'lowest', 'locked' ]
         experimental: [ false ]
+        # Hosted macOS runners are scarce: only test the lowest and highest
+        # PHP versions there, with locked dependencies
+        exclude:
+          - operating-system: macos-latest
+            php: '8.3'
+          - operating-system: macos-latest
+            php: '8.4'
+          - operating-system: macos-latest
+            php: '8.5'
+          - operating-system: macos-latest
+            dependencies: 'lowest'
 
     name: PHP ${{ matrix.php }} on ${{ matrix.operating-system }} with ${{ matrix.dependencies }} dependencies
 
