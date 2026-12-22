@@ -60,6 +60,8 @@
                         <include name="src/Phing/**/*.php"/>
                         <include name="vendor/phing/task-*/**/*.php"/>
                         <exclude name="**/phpcs/*.php"/>
+                        <exclude name="src/Phing/Task/Ext/PhpUnit/Subscriber/*.php"/>
+                        <exclude name="src/Phing/Task/Ext/PhpUnit/PHPUnitTestRunner.php"/>
                     </fileset>
                 </coverage-setup>
             </then>
