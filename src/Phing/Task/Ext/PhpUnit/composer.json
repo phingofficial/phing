@@ -14,7 +14,7 @@
     },
     "require-dev": {
         "phing/phing": "3.0.x-dev",
-        "phpunit/phpunit": "^9.6.21"
+        "phpunit/phpunit": "^9.6.21 || ^11.5.50 || ^12.5.8 || ^13.2"
     },
     "autoload": {
         "psr-4": {

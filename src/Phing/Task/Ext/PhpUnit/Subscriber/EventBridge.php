@@ -29,7 +29,7 @@ use PHPUnit\Runner\DeprecationCollector\Facade as DeprecationCollector;
 use PHPUnit\TestRunner\TestResult\Facade as TestResultFacade;
 
 /**
- * Receives every PHPUnit 11 event and hands it to the translator of the
+ * Receives every PHPUnit 11+ event and hands it to the translator of the
  * test run in progress.
  *
  * PHPUnit accepts event listeners only until its event facade is sealed,
@@ -46,7 +46,7 @@ final class EventBridge implements Tracer
      * Requires PHPUnit's configuration registry to be initialized.
      *
      * @throws BuildException when PHPUnit sealed its event facade already,
-     *                        such as when Phing runs inside a PHPUnit 11
+     *                        such as when Phing runs inside a PHPUnit 11+
      *                        test
      */
     public static function install(): self
@@ -66,7 +66,7 @@ final class EventBridge implements Tracer
             Facade::instance()->seal();
         } catch (EventFacadeIsSealedException $e) {
             throw new BuildException(
-                'Cannot run PHPUnit 11 tests in a process where PHPUnit already started, '
+                'Cannot run PHPUnit 11+ tests in a process where PHPUnit already started, '
                 . 'such as from within a PHPUnit test',
                 $e
             );

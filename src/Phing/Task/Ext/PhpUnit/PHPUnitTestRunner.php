@@ -28,11 +28,14 @@ use Phing\Task\Ext\Coverage\CoverageMerger;
 use Phing\Task\Ext\PhpUnit\Formatter\PHPUnitResultFormatter;
 use Phing\Task\Ext\PhpUnit\Subscriber\EventBridge;
 use Phing\Task\Ext\PhpUnit\Subscriber\EventTranslator;
+use PHPUnit\Event\Emitter;
+use PHPUnit\Event\Facade as EventFacade;
 use PHPUnit\Framework\Exception as FrameworkException;
 use PHPUnit\Framework\TestCase;
 use PHPUnit\Framework\TestSuite;
 use PHPUnit\Runner\CodeCoverage;
 use PHPUnit\Runner\ResultCache\NullResultCache;
+use PHPUnit\Runner\TestRunHistory\NullTestRunHistory;
 use PHPUnit\TextUI\Configuration\Builder;
 use PHPUnit\TextUI\Configuration\CodeCoverageFilterRegistry;
 use PHPUnit\TextUI\Configuration\Configuration;
@@ -45,14 +48,14 @@ use ReflectionClass;
 use ReflectionMethod;
 
 /**
- * Runs tests in-process with PHPUnit 11 and reports results to the task's
- * formatters.
+ * Runs tests in-process with PHPUnit 11 to 13 and reports results to the
+ * task's formatters.
  *
  * With the custom error handler enabled, PHPUnit handles PHP errors raised
  * by tests and reports warnings as test warnings, where PHPUnit 9 runs
  * report them as errors.
  */
-class PHPUnitTestRunner11
+class PHPUnitTestRunner
 {
     /**
      * Formatter methods that only PHPUnit 9 runs call.
@@ -86,7 +89,7 @@ class PHPUnitTestRunner11
         private bool $processIsolation = false,
         private bool $codeCoverage = false
     ) {
-        $this->suite = TestSuite::empty('AllTests');
+        $this->suite = TestSuite::empty('AllTests', ...self::emitterArguments());
         $this->translator = new EventTranslator($project);
     }
 
@@ -100,9 +103,14 @@ class PHPUnitTestRunner11
     public function configure(?string $configurationFile, string $bootstrap): void
     {
         $argv = ['phpunit'];
+        $coverageConfigurationFile = null;
 
         try {
-            if ($configurationFile === null) {
+            if ($configurationFile === null && $this->codeCoverage && $this->project->getProperty('coverage.database')) {
+                $coverageConfigurationFile = $this->writeCoverageConfiguration();
+                $argv[] = '--configuration';
+                $argv[] = $coverageConfigurationFile;
+            } elseif ($configurationFile === null) {
                 // Otherwise PHPUnit loads a phpunit.xml it finds in the
                 // working directory
                 $argv[] = '--no-configuration';
@@ -110,7 +118,7 @@ class PHPUnitTestRunner11
                 $argv[] = '--configuration';
                 $argv[] = $configurationFile;
 
-                if ((new Loader())->load($configurationFile)->phpunit()->hasBootstrap()) {
+                if ((new Loader(...self::emitterArguments()))->load($configurationFile)->phpunit()->hasBootstrap()) {
                     $bootstrap = '';
                 }
             }
@@ -138,6 +146,10 @@ class PHPUnitTestRunner11
             $this->configuration = (new Builder())->build($argv);
         } catch (ConfigurationCannotBeBuiltException | XmlConfigurationException $e) {
             throw new BuildException('Unable to load PHPUnit configuration: ' . $e->getMessage(), $e);
+        } finally {
+            if ($coverageConfigurationFile !== null) {
+                @unlink($coverageConfigurationFile);
+            }
         }
 
         if ($this->configuration->extensionBootstrappers() !== []) {
@@ -185,7 +197,8 @@ class PHPUnitTestRunner11
     {
         if (!is_subclass_of($className, TestCase::class)) {
             throw new BuildException(
-                "Unable to add TestSuite {$className}: with PHPUnit 11, batchtest only supports TestCase classes"
+                "Unable to add TestSuite {$className}: with PHPUnit 11 and later, "
+                . 'batchtest only supports TestCase classes'
             );
         }
 
@@ -206,7 +219,8 @@ class PHPUnitTestRunner11
 
             if ($declaringClass !== PHPUnitResultFormatter::class) {
                 throw new BuildException(
-                    'Formatter ' . get_class($formatter) . " overrides {$method}(), which PHPUnit 11 runs don't call;"
+                    'Formatter ' . get_class($formatter) . " overrides {$method}(), "
+                    . "which PHPUnit 11 and later don't call;"
                     . ' override the methods that take Phing\Task\Ext\PhpUnit\Result types instead'
                 );
             }
@@ -223,9 +237,10 @@ class PHPUnitTestRunner11
     {
         $configuration = $this->configuration();
         $bridge = EventBridge::install();
-        $collectsCoverage = $this->startCodeCoverage($configuration);
 
+        // Before coverage starts, so PHPUnit's warnings about it are logged
         $bridge->forwardTo($this->translator);
+        $collectsCoverage = $this->startCodeCoverage($configuration);
         self::defineComposerAutoloadForIsolation();
 
         if ($this->useCustomErrorHandler) {
@@ -235,7 +250,7 @@ class PHPUnitTestRunner11
         }
 
         try {
-            (new TestRunner())->run($configuration, new NullResultCache(), $this->suite);
+            (new TestRunner(...self::emitterArguments()))->run($configuration, self::nullRunHistory(), $this->suite);
         } catch (RuntimeException $e) {
             throw new BuildException('Running the tests failed: ' . $e->getMessage(), $e);
         } finally {
@@ -352,6 +367,72 @@ class PHPUnitTestRunner11
                 return;
             }
         }
+    }
+
+    /**
+     * PHPUnit 13 passes the event emitter to its test suites, test runner and
+     * configuration loader.
+     *
+     * @return list<Emitter>
+     */
+    private static function emitterArguments(): array
+    {
+        if ((new ReflectionMethod(TestSuite::class, 'empty'))->getNumberOfParameters() > 1) {
+            return [EventFacade::emitter()];
+        }
+
+        return [];
+    }
+
+    /**
+     * PHPUnit 13 replaced the result cache with a test run history.
+     */
+    private static function nullRunHistory(): NullResultCache|NullTestRunHistory
+    {
+        if (class_exists(NullTestRunHistory::class)) {
+            return new NullTestRunHistory();
+        }
+
+        return new NullResultCache();
+    }
+
+    /**
+     * Writes a PHPUnit configuration that selects the files of coverage-setup
+     * as source, so PHPUnit 13 and tests in separate processes cover them.
+     *
+     * The PHP coverage report is never written, as Phing does not run
+     * PHPUnit's reports; without one PHPUnit 11 and 12 do not collect
+     * coverage in separate processes.
+     *
+     * @return string the path of the configuration file
+     */
+    private function writeCoverageConfiguration(): string
+    {
+        $file = tempnam(sys_get_temp_dir(), 'phing-phpunit-');
+
+        if ($file === false) {
+            throw new BuildException('Unable to create a PHPUnit configuration for code coverage');
+        }
+
+        $sourceFiles = '';
+
+        foreach (CoverageMerger::getWhiteList($this->project) as $sourceFile) {
+            $sourceFiles .= '      <file>' . htmlspecialchars($sourceFile, ENT_XML1) . "</file>\n";
+        }
+
+        $xml = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n"
+            . "<phpunit>\n"
+            . "  <source>\n    <include>\n" . $sourceFiles . "    </include>\n  </source>\n"
+            . "  <coverage>\n    <report>\n"
+            . '      <php outputFile="' . htmlspecialchars($file, ENT_XML1) . ".cov\"/>\n"
+            . "    </report>\n  </coverage>\n"
+            . "</phpunit>\n";
+
+        if (file_put_contents($file, $xml) === false) {
+            throw new BuildException('Unable to write a PHPUnit configuration for code coverage to ' . $file);
+        }
+
+        return $file;
     }
 
     private function startCodeCoverage(Configuration $configuration): bool

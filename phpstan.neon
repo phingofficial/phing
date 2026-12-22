@@ -3,9 +3,9 @@ parameters:
     paths:
         - src/Phing
         - tests/Phing
-    # These use PHPUnit 11 APIs, while the installed PHPUnit is 9
+    # These use PHPUnit 11+ APIs, while the installed PHPUnit is 9
     excludePaths:
-        - src/Phing/Task/Ext/PhpUnit/PHPUnitTestRunner11.php
+        - src/Phing/Task/Ext/PhpUnit/PHPUnitTestRunner.php
         - src/Phing/Task/Ext/PhpUnit/Subscriber
     bootstrapFiles:
         - tests/bootstrap.php

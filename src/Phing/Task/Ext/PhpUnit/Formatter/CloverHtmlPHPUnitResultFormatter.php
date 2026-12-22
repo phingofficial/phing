@@ -21,6 +21,7 @@
 namespace Phing\Task\Ext\PhpUnit\Formatter;
 
 use Phing\Task\Ext\PhpUnit\PHPUnitTask;
+use Phing\Task\Ext\PhpUnit\PHPUnitUtil;
 use SebastianBergmann\CodeCoverage\CodeCoverage;
 
 /**
@@ -60,7 +61,7 @@ class CloverHtmlPHPUnitResultFormatter extends PHPUnitResultFormatter
         if (!empty($coverage)) {
             $cloverClass = '\SebastianBergmann\CodeCoverage\Report\Html\Facade';
             $clover = new $cloverClass();
-            $clover->process($coverage, $this->toDir);
+            $clover->process(PHPUnitUtil::coverageReportInput($clover, $coverage), $this->toDir);
         }
 
         parent::endTestRun();

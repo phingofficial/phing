@@ -21,6 +21,7 @@
 namespace Phing\Task\Ext\PhpUnit\Formatter;
 
 use Phing\Task\Ext\PhpUnit\PHPUnitTask;
+use Phing\Task\Ext\PhpUnit\PHPUnitUtil;
 use PHPUnit\Runner\Version;
 use SebastianBergmann\CodeCoverage\CodeCoverage;
 
@@ -80,7 +81,7 @@ class CloverPHPUnitResultFormatter extends PHPUnitResultFormatter
             $cloverClass = '\SebastianBergmann\CodeCoverage\Report\Clover';
             $clover = new $cloverClass();
 
-            $contents = $clover->process($coverage);
+            $contents = $clover->process(PHPUnitUtil::coverageReportInput($clover, $coverage));
 
             if ($this->out) {
                 $this->out->write($contents);

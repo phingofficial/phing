@@ -52,7 +52,7 @@ use PHPUnit\Event\TestSuite\TestSuite;
 use PHPUnit\Event\TestSuite\TestSuiteForTestClass;
 
 /**
- * Turns the PHPUnit 11 events of one test run into result formatter calls
+ * Turns the PHPUnit 11+ events of one test run into result formatter calls
  * and the outcome summary the task acts on.
  */
 final class EventTranslator

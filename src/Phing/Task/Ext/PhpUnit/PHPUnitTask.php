@@ -129,8 +129,8 @@ class PHPUnitTask extends Task
             throw new BuildException("Phing only supports PHPUnit 9+");
         }
 
-        if (!in_array($this->phpunitMajorVersion(), [9, 11], true)) {
-            throw new BuildException('Phing supports PHPUnit 9 and 11, found PHPUnit ' . Version::id());
+        if (!in_array($this->phpunitMajorVersion(), [9, 11, 12, 13], true)) {
+            throw new BuildException('Phing supports PHPUnit 9, 11, 12 and 13, found PHPUnit ' . Version::id());
         }
     }
 
@@ -467,9 +467,9 @@ class PHPUnitTask extends Task
 
         $this->loadPHPUnit();
 
-        if ($this->phpunitMajorVersion() === 11) {
+        if ($this->phpunitMajorVersion() >= 11) {
             $autoloadSave = spl_autoload_functions();
-            $this->executePhpunit11();
+            $this->executeWithTestRunner();
             $this->finishRun($autoloadSave);
 
             return;
@@ -542,9 +542,9 @@ class PHPUnitTask extends Task
     /**
      * @throws BuildException
      */
-    private function executePhpunit11(): void
+    private function executeWithTestRunner(): void
     {
-        $runner = new PHPUnitTestRunner11(
+        $runner = new PHPUnitTestRunner(
             $this->project,
             $this->groups,
             $this->excludeGroups,
@@ -713,7 +713,7 @@ class PHPUnitTask extends Task
     /**
      * Sets the result properties and decides whether the task fails.
      */
-    private function processRunnerResult(PHPUnitTestRunner9|PHPUnitTestRunner11 $runner): void
+    private function processRunnerResult(PHPUnitTestRunner9|PHPUnitTestRunner $runner): void
     {
         if ($runner->hasErrors()) {
             if ($this->errorproperty) {

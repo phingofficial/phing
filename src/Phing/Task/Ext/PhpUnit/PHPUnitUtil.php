@@ -24,6 +24,9 @@ use Exception;
 use Phing\Phing;
 use ReflectionClass;
 use ReflectionException;
+use ReflectionMethod;
+use ReflectionNamedType;
+use SebastianBergmann\CodeCoverage\CodeCoverage;
 
 /**
  * Various utility functions
@@ -91,6 +94,22 @@ class PHPUnitUtil
      * @internal param optional $Path classpath
      * @return array list of classes defined in the file
      */
+    /**
+     * Returns what the process() method of a php-code-coverage report takes:
+     * the coverage itself, or its report node from php-code-coverage 14
+     * (PHPUnit 13) on.
+     */
+    public static function coverageReportInput(object $report, CodeCoverage $coverage): object
+    {
+        $type = (new ReflectionMethod($report, 'process'))->getParameters()[0]->getType();
+
+        if ($type instanceof ReflectionNamedType && $type->getName() === CodeCoverage::class) {
+            return $coverage;
+        }
+
+        return $coverage->getReport();
+    }
+
     public static function getDefinedClasses($filename, $classpath = null)
     {
         $filename = realpath($filename);

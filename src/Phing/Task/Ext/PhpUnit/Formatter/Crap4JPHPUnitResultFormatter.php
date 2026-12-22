@@ -21,6 +21,7 @@
 namespace Phing\Task\Ext\PhpUnit\Formatter;
 
 use Phing\Task\Ext\PhpUnit\PHPUnitTask;
+use Phing\Task\Ext\PhpUnit\PHPUnitUtil;
 use PHPUnit\Runner\Version;
 use SebastianBergmann\CodeCoverage\CodeCoverage;
 
@@ -76,7 +77,7 @@ class Crap4JPHPUnitResultFormatter extends PHPUnitResultFormatter
         if (!empty($coverage)) {
             $crapClass = '\SebastianBergmann\CodeCoverage\Report\Crap4j';
             $crap = new $crapClass();
-            $contents = $crap->process($coverage);
+            $contents = $crap->process(PHPUnitUtil::coverageReportInput($crap, $coverage));
             if ($this->out) {
                 $this->out->write($contents);
                 $this->out->close();
