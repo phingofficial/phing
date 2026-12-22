@@ -40,6 +40,8 @@ use ReflectionException;
  * A TestListener that generates a logfile of the test execution in XML markup.
  *
  * The XML markup used is the same as the one that is used by the JUnit Ant task.
+ *
+ * @deprecated Only works with PHPUnit 9; use \Phing\Task\Ext\PhpUnit\JUnitXmlWriter instead
  */
 class JUnit extends Printer implements TestListener
 {
