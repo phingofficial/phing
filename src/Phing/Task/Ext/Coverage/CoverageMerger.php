@@ -105,7 +105,7 @@ class CoverageMerger
 
     /**
      * @param $project
-     * @return array
+     * @return list<string>
      * @throws BuildException
      */
     public static function getWhiteList($project)

@@ -23,6 +23,7 @@
  * @internal
  * @coversNothing
  */
+#[\PHPUnit\Framework\Attributes\Group('shouldBeExcluded')]
 class ExcludedTest extends \PHPUnit\Framework\TestCase
 {
     public function testFails()
