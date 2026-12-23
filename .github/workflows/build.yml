@@ -103,6 +103,47 @@ jobs:
           # 'true' command will behave as a fake browser, always returning 0.
           BROWSER: /usr/bin/true
 
+  # Phing's own tests run on PHPUnit 9: check PHPUnitTask on later versions
+  phpunit_compat:
+    needs:
+      - pre_job
+    if: ${{ needs.pre_job.outputs.should_skip != 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - phpunit: '11.5'
+            php: '8.2'
+          - phpunit: '12.5'
+            php: '8.3'
+          - phpunit: '13'
+            php: '8.5'
+
+    name: PHPUnitTask with PHPUnit ${{ matrix.phpunit }} on PHP ${{ matrix.php }}
+
+    steps:
+      - uses: actions/checkout@v7
+        name: Checkout repository
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          coverage: xdebug
+          ini-values: xdebug.mode=coverage
+          tools: composer:v2
+
+      - name: Install dependencies with PHPUnit ${{ matrix.phpunit }}
+        run: |
+          composer config --unset platform.php
+          composer require --dev --no-interaction --no-progress --with-all-dependencies "phpunit/phpunit:^${{ matrix.phpunit }}"
+
+      - name: Test PHPUnitTask
+        working-directory: tests/smoke/phpunit
+        run: ../../../bin/phing outcomes coverage
+
   build_phar:
     runs-on: ubuntu-latest
     needs:
@@ -251,6 +292,7 @@ jobs:
       - pre_job
       - static_code_analysis
       - test
+      - phpunit_compat
       - build_phar
       - build_docker_image
       - coverage

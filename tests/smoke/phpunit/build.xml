@@ -1,0 +1,100 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+    Checks PHPUnitTask against PHPUnit 11 and later, which Phing's own test
+    suite (on PHPUnit 9) cannot exercise. The tests use PHPUnit attributes, so
+    this build does not run on PHPUnit 9. The coverage target needs Xdebug or
+    PCOV.
+-->
+<project name="phpunit-smoke-test" default="outcomes" basedir=".">
+    <property name="out" value="${project.basedir}/../../tmp/phpunit-smoke"/>
+
+
+    <target name="prepare">
+        <delete dir="${out}"/>
+        <mkdir dir="${out}"/>
+    </target>
+
+    <target name="outcomes" depends="prepare">
+        <phpunit haltonfailure="false" haltonerror="false" printsummary="true"
+                 errorproperty="o.error" failureproperty="o.failure"
+                 incompleteproperty="o.incomplete" skippedproperty="o.skipped"
+                 riskyproperty="o.risky" warningproperty="o.warning">
+            <formatter type="plain" usefile="false"/>
+            <formatter type="xml" todir="${out}" outfile="outcomes.xml"/>
+            <batchtest>
+                <fileset dir="tests" includes="OutcomesTest.php"/>
+            </batchtest>
+        </phpunit>
+
+        <xmlproperty file="${out}/outcomes.xml" prefix="x"/>
+        <echo message="XML report: tests=${x.testsuites.testsuite(tests)}, errors=${x.testsuites.testsuite(errors)}, failures=${x.testsuites.testsuite(failures)}"/>
+        <fail message="Unexpected outcome properties or XML report counts">
+            <condition>
+                <not>
+                    <and>
+                        <isset property="o.error"/>
+                        <isset property="o.failure"/>
+                        <isset property="o.incomplete"/>
+                        <isset property="o.skipped"/>
+                        <isset property="o.risky"/>
+                        <isset property="o.warning"/>
+                        <equals arg1="${x.testsuites.testsuite(tests)}" arg2="11"/>
+                        <equals arg1="${x.testsuites.testsuite(errors)}" arg2="2"/>
+                        <equals arg1="${x.testsuites.testsuite(failures)}" arg2="2"/>
+                    </and>
+                </not>
+            </condition>
+        </fail>
+
+        <!-- A second run in the same build must not see the first run's results -->
+        <phpunit haltonfailure="true" haltonerror="true"
+                 errorproperty="p.error" failureproperty="p.failure"
+                 skippedproperty="p.skipped" warningproperty="p.warning">
+            <formatter type="summary" usefile="false"/>
+            <batchtest>
+                <fileset dir="tests" includes="PassingTest.php"/>
+            </batchtest>
+        </phpunit>
+
+        <fail message="A passing run set a result property">
+            <condition>
+                <or>
+                    <isset property="p.error"/>
+                    <isset property="p.failure"/>
+                    <isset property="p.skipped"/>
+                    <isset property="p.warning"/>
+                </or>
+            </condition>
+        </fail>
+        <echo message="PHPUnit outcomes smoke test passed."/>
+    </target>
+
+    <target name="coverage" depends="prepare">
+        <coverage-setup database="${out}/coverage.db">
+            <fileset dir="src" includes="*.php"/>
+        </coverage-setup>
+        <phpunit codecoverage="true" haltonfailure="true" haltonerror="true" processisolation="true">
+            <formatter type="clover" todir="${out}" outfile="clover.xml"/>
+            <formatter type="summary" usefile="false"/>
+            <batchtest>
+                <fileset dir="tests" includes="CalcTest.php"/>
+            </batchtest>
+        </phpunit>
+        <coverage-report outfile="${out}/coverage-report.xml"/>
+
+        <xmlproperty file="${out}/clover.xml" prefix="c"/>
+        <echo message="Clover: ${c.coverage.project.metrics(coveredstatements)} of ${c.coverage.project.metrics(statements)} statements covered"/>
+        <fail message="Unexpected clover counts, or no coverage report">
+            <condition>
+                <not>
+                    <and>
+                        <equals arg1="${c.coverage.project.metrics(statements)}" arg2="5"/>
+                        <equals arg1="${c.coverage.project.metrics(coveredstatements)}" arg2="4"/>
+                        <available file="${out}/coverage-report.xml"/>
+                    </and>
+                </not>
+            </condition>
+        </fail>
+        <echo message="PHPUnit coverage smoke test passed."/>
+    </target>
+</project>
