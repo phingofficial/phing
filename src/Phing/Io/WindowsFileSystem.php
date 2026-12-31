@@ -472,6 +472,23 @@ class WindowsFileSystem extends FileSystem
     }
 
     /**
+     * On Windows, unlink() fails for symbolic links to a directory. These have
+     * to be removed with rmdir(), which leaves the target directory untouched.
+     *
+     * @param string $file path and/or name of file to delete
+     *
+     * @throws IOException
+     */
+    public function unlink($file): void
+    {
+        if (@is_link($file) && @rmdir($file)) {
+            return;
+        }
+
+        parent::unlink($file);
+    }
+
+    /**
      * @param  $d
      *
      * @return int
