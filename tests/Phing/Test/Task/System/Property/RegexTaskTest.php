@@ -50,6 +50,12 @@ class RegexTaskTest extends BuildFileTest
         $this->assertPropertyEquals('test.name', 'test.DEF.name');
     }
 
+    public function testPropertyRegexReplaceError(): void
+    {
+        $this->executeTarget(__FUNCTION__);
+        $this->assertPropertyEquals('test.name', 'test2');
+    }
+
     public function testBackslash(): void
     {
         $this->executeTarget(__FUNCTION__);

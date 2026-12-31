@@ -99,6 +99,8 @@ interface RegexpEngine
      * @param string $replace the string with which to replace matches
      * @param string $source  the source string
      *
+     * @throws RegexpException if the replacement fails
+     *
      * @return string the replaced source string
      */
     public function replace($pattern, $replace, $source);
