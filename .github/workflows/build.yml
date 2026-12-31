@@ -83,7 +83,7 @@ jobs:
         with:
           php-version: ${{ matrix.php }}
           coverage: none
-          extensions: pdo_sqlite,pdo_mysql,sockets,xsl,openssl,zip,fileinfo
+          extensions: pdo_sqlite,pdo_mysql,sockets,xsl,openssl,zip,fileinfo,intl,bz2
           ini-values: phar.readonly=off
 
       - uses: ramsey/composer-install@v4
