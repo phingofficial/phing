@@ -327,10 +327,6 @@ class CopyTask extends Task
             $srcFiles = $fl->getFiles($project);
             $srcDirs = [$fl->getDir($project)];
 
-            if (!$this->flatten && null === $this->mapperElement) {
-                $this->completeDirMap[$fromDir->getAbsolutePath()] = $this->destDir->getAbsolutePath();
-            }
-
             $this->scan($fromDir, $this->destDir, $srcFiles, $srcDirs);
         }
 
@@ -343,14 +339,6 @@ class CopyTask extends Task
                 $srcFiles = [];
                 foreach ($srcDirs as $srcDir) {
                     $srcFiles[] = $srcDir;
-                }
-
-                if (
-                    !$this->flatten
-                    && null === $this->mapperElement
-                    && $ds->isEverythingIncluded()
-                ) {
-                    $this->completeDirMap[$fromDir->getAbsolutePath()] = $this->destDir->getAbsolutePath();
                 }
 
                 $this->scan($fromDir, $this->destDir, $srcFiles, $srcDirs);
@@ -370,14 +358,6 @@ class CopyTask extends Task
                 $fromDir = $fs->getDir($project);
                 $srcFiles = $ds->getIncludedFiles();
                 $srcDirs = $ds->getIncludedDirectories();
-
-                if (
-                    !$this->flatten
-                    && null === $this->mapperElement
-                    && $ds->isEverythingIncluded()
-                ) {
-                    $this->completeDirMap[$fromDir->getAbsolutePath()] = $this->destDir->getAbsolutePath();
-                }
 
                 $this->scan($fromDir, $this->destDir, $srcFiles, $srcDirs);
             } catch (BuildException $e) {
