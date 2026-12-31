@@ -55,7 +55,7 @@
   
   The official GitHub action [phingofficial/phing-github-action](https://github.com/phingofficial/phing-github-action) is available on [GitHub Marketplace](https://github.com/marketplace/actions/run-a-phing-build).
   
-  To *Run a Phing Build* as an action, you need to setup a `.github/workflow/phing.yml` workflow file and paste the following snipped:
+  To *Run a Phing Build* as an action, you need to set up a `.github/workflows/phing.yml` workflow file and paste the following snippet:
 
      name: CI
      on: [ push ]
