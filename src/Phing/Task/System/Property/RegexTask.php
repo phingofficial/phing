@@ -238,6 +238,7 @@ class RegexTask extends AbstractPropertySetterTask
         try {
             $output = $this->reg->replace($this->subject);
         } catch (Exception $e) {
+            $this->log('Error performing regexp replace: ' . $e->getMessage(), Project::MSG_WARN);
             $output = $this->defaultValue;
         }
 

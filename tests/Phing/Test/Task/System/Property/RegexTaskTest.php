@@ -20,6 +20,7 @@
 
 namespace Phing\Test\Task\System\Property;
 
+use Phing\Project;
 use Phing\Test\Support\BuildFileTest;
 
 /**
@@ -54,6 +55,7 @@ class RegexTaskTest extends BuildFileTest
     {
         $this->executeTarget(__FUNCTION__);
         $this->assertPropertyEquals('test.name', 'test2');
+        $this->assertInLogs('Error performing regexp replace: Pattern', Project::MSG_WARN);
     }
 
     public function testBackslash(): void
