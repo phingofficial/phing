@@ -23,4 +23,10 @@
              replace="NewProperty=\1"
              flags="i"/>
     </target>
+    <target name="testKeepFileOnRegexpError">
+        <replaceregexp file="test.properties"
+             match="OldProperty"
+             replace="NewProperty"
+             flags="u"/>
+    </target>
 </project>

@@ -21,6 +21,7 @@
 namespace Phing\Test\Util;
 
 use Phing\Util\PregEngine;
+use Phing\Util\RegexpException;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -267,5 +268,32 @@ class PregEngineTest extends TestCase
         $result = $pregEngine->replace($pattern, '<\1>', $source);
 
         $this->assertEquals('<12>', $result);
+    }
+
+    /**
+     * Test that a source that is not valid UTF-8 is reported.
+     */
+    public function testReplaceWithInvalidUtf8(): void
+    {
+        $pregEngine = new PregEngine();
+        $pregEngine->setModifiers('u');
+
+        $this->expectException(RegexpException::class);
+        $this->expectExceptionMessage('Pattern "old" failed: Malformed UTF-8 characters');
+
+        $pregEngine->replace('old', 'new', "Caf\xE9 old");
+    }
+
+    /**
+     * Test that a pattern that reaches a PCRE limit is reported.
+     */
+    public function testReplaceWithLimitReached(): void
+    {
+        $pregEngine = new PregEngine();
+
+        $this->expectException(RegexpException::class);
+        $this->expectExceptionMessage('Backtrack limit exhausted');
+
+        $pregEngine->replace('(*LIMIT_MATCH=1)(\w+\.?)+$', 'new', 'test.ABC.name');
     }
 }

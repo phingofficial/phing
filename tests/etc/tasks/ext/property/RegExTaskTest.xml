@@ -25,4 +25,11 @@
                        casesensitive="false"
                        defaultvalue="test2"/>
     </target>
+    <target name="testPropertyRegexReplaceError">
+        <propertyregex property="test.name"
+                       subject="test.ABC.name"
+                       pattern="(*LIMIT_MATCH=1)(\w+\.?)+$"
+                       replace="$1"
+                       defaultvalue="test2"/>
+    </target>
 </project>

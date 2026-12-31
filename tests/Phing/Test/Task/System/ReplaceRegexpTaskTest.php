@@ -20,6 +20,7 @@
 
 namespace Phing\Test\Task\System;
 
+use Phing\Project;
 use Phing\Test\Support\BuildFileTest;
 
 /**
@@ -64,5 +65,16 @@ class ReplaceRegexpTaskTest extends BuildFileTest
     {
         $this->executeTarget(__FUNCTION__);
         $this->assertStringEqualsFile('test.properties', 'NewProperty=12345');
+    }
+
+    public function testKeepFileOnRegexpError(): void
+    {
+        $contents = "OldProperty=Caf\xE9";
+        file_put_contents('test.properties', $contents);
+
+        $this->executeTarget(__FUNCTION__);
+
+        $this->assertStringEqualsFile('test.properties', $contents);
+        $this->assertInLogs('Error performing regexp replace: Pattern "OldProperty" failed', Project::MSG_WARN);
     }
 }

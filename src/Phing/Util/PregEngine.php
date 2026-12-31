@@ -193,6 +193,9 @@ class PregEngine implements RegexpEngine
      * @param string $replace the string with which to replace matches
      * @param string $source  the source string
      *
+     * @throws RegexpException if the replacement fails, e.g. because a PCRE
+     *                         limit is reached or $source is not valid UTF-8
+     *
      * @return string the replaced source string
      */
     public function replace($pattern, $replace, $source)
@@ -201,7 +204,12 @@ class PregEngine implements RegexpEngine
         // but PREG prefers $1 syntax.
         $replace = preg_replace('/\\\(\d+)/', '\$$1', $replace);
 
-        return preg_replace($this->preparePattern($pattern), $replace, $source, $this->limit);
+        $result = preg_replace($this->preparePattern($pattern), $replace, $source, $this->limit);
+        if (null === $result) {
+            throw new RegexpException(sprintf('Pattern "%s" failed: %s', $pattern, preg_last_error_msg()));
+        }
+
+        return $result;
     }
 
     /**
