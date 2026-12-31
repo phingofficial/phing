@@ -34,4 +34,36 @@
     </copy>
   </target>
 
+  <target name="testLoadLargeFile" depends="init">
+    <loadfile property="loaded" file="result/source.php">
+      <filterchain>
+        <replacetokens begintoken="@" endtoken="@">
+          <token key="NAME" value="x" />
+        </replacetokens>
+        <stripphpcomments />
+      </filterchain>
+    </loadfile>
+  </target>
+
+  <target name="testProperty" depends="init">
+    <echo file="result/header.php">&lt;?php echo 1; /* one */ </echo>
+    <property name="concatenated" value="echo 2; // two">
+      <filterchain>
+        <concatfilter prepend="result/header.php" />
+        <stripphpcomments />
+      </filterchain>
+    </property>
+    <property name="constants" value="class StripPhpCommentsConstants { const ONE = 1; }">
+      <filterchain>
+        <classconstants />
+        <stripphpcomments />
+      </filterchain>
+    </property>
+    <property name="empty" value="">
+      <filterchain>
+        <stripphpcomments />
+      </filterchain>
+    </property>
+  </target>
+
 </project>

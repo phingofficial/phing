@@ -38,8 +38,6 @@ use Phing\Io\Reader;
  */
 class StripPhpComments extends BaseFilterReader implements ChainableReader
 {
-    private const BLOCK_SIZE = 65536;
-
     private ?string $stripped = null;
 
     private int $position = 0;
@@ -57,10 +55,14 @@ class StripPhpComments extends BaseFilterReader implements ChainableReader
     public function read($len = null)
     {
         if (null === $this->stripped) {
+            $source = $this->in->read();
+            if (-1 === $source) {
+                return -1;
+            }
+
             // A single block can start outside of the PHP tags or inside a
             // comment, so comments are only recognized in the whole source.
-            $source = '';
-            while (-1 !== ($buffer = $this->in->read(self::BLOCK_SIZE))) {
+            while (-1 !== ($buffer = $this->in->read())) {
                 $source .= $buffer;
             }
             $this->stripped = $this->stripComments($source);
@@ -84,6 +86,11 @@ class StripPhpComments extends BaseFilterReader implements ChainableReader
 
     private function stripComments(string $source): string
     {
+        // Tokenizing takes a lot of memory
+        if (!str_contains($source, '<?')) {
+            return $source;
+        }
+
         $newStr = '';
         $tokens = token_get_all($source);
 
