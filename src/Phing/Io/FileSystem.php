@@ -773,8 +773,9 @@ abstract class FileSystem
                     // NOTE: As of php 4.1.1 is_dir doesn't return FALSE it
                     // returns 0. So use == not ===.
 
-                    // Don't error on is_dir()
-                    if (false == @is_dir($next_entry)) { // Is file.
+                    // Don't error on is_dir(). Remove links instead of
+                    // following them, the target can be outside of $dir.
+                    if (@is_link($next_entry) || false == @is_dir($next_entry)) { // Is link or file.
                         try {
                             $this->unlink($next_entry); // Delete.
                         } catch (Exception $e) {
