@@ -54,5 +54,12 @@
         <move file="${tmp.dir}/copysrcs/Test" todir="${tmp.dir}/copydest" granularity="999999999" overwrite="false"/>
     </target>
 
+    <target name="testFlatten">
+        <touch mkdirs="true" file="${tmp.dir}/base/sub/fileA"/>
+        <move todir="${tmp.dir}/new" flatten="true">
+            <fileset dir="${tmp.dir}/base"/>
+        </move>
+    </target>
+
     <target name="main"/>
 </project>

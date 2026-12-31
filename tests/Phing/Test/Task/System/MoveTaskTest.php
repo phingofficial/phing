@@ -92,4 +92,11 @@ class MoveTaskTest extends BuildFileTest
     {
         $this->expectLogContaining(__FUNCTION__, 'Test omitted, Test is up to date');
     }
+
+    public function testFlatten(): void
+    {
+        $this->executeTarget(__FUNCTION__);
+        $this->assertFileDoesNotExist(PHING_TEST_BASE . '/etc/tasks/system/tmp/base/sub/fileA');
+        $this->assertFileExists(PHING_TEST_BASE . '/etc/tasks/system/tmp/new/fileA');
+    }
 }

@@ -112,4 +112,10 @@ class CopyTaskTest extends BuildFileTest
         $this->assertFileDoesNotExist("$destinationDir/Baz/BazTest.php");
         $this->assertFileDoesNotExist("$destinationDir/Qux/QuxTest.php");
     }
+
+    public function testFlatten(): void
+    {
+        $this->executeTarget(__FUNCTION__);
+        $this->assertFileExists(PHING_TEST_BASE . '/etc/tasks/system/CopyTask/tmp/new/fileA');
+    }
 }

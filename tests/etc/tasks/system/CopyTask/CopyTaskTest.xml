@@ -97,5 +97,12 @@
         </copy>
     </target>
 
+	<target name="testFlatten">
+		<touch mkdirs="true" file="${tmp.dir}/base/sub/fileA"/>
+		<copy todir="${tmp.dir}/new" flatten="true">
+			<fileset dir="${tmp.dir}/base"/>
+		</copy>
+	</target>
+
 	<target name="main"/>
 </project>
