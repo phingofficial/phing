@@ -24,6 +24,7 @@ use Exception;
 use Phing\Exception\BuildException;
 use Phing\Io\File;
 use Phing\Io\IOException;
+use Phing\Type\FileSet;
 
 /**
  * Moves a file or directory to a new file or directory.
@@ -70,7 +71,18 @@ class MoveTask extends CopyTask
                 $this->destDir = $this->destFile->getParentFile();
             }
 
-            $this->completeDirMap[$this->file->getAbsolutePath()] = $this->destFile->getAbsolutePath();
+            if (empty($this->filterChains)) {
+                $this->completeDirMap[$this->file->getAbsolutePath()] = $this->destFile->getAbsolutePath();
+            } else {
+                // Filters need the contents of the files, so these have to be
+                // moved one by one.
+                $fileSet = new FileSet();
+                $fileSet->setDir($this->file);
+                $fileSet->setDefaultexcludes(false);
+                $this->addFileSet($fileSet);
+                $this->destDir = $this->destFile;
+                $this->destFile = null;
+            }
 
             $this->file = null;
         } else {
@@ -80,29 +92,15 @@ class MoveTask extends CopyTask
 
     protected function doWork()
     {
-        if (count($this->completeDirMap) > 0) {
+        // Renaming a directory would skip the filters
+        if (empty($this->filterChains)) {
             foreach ($this->completeDirMap as $from => $to) {
                 $f = new File($from);
                 $d = new File($to);
 
                 try { // try to rename
                     $this->log("Attempting to rename {$from} to {$to}", $this->verbosity);
-                    if (!empty($this->filterChains)) {
-                        $this->fileUtils->copyFile(
-                            $f,
-                            $d,
-                            $this->getProject(),
-                            $this->overwrite,
-                            $this->preserveLMT,
-                            $this->filterChains,
-                            $this->mode,
-                            $this->preservePermissions,
-                            $this->granularity
-                        );
-                        $f->delete(true);
-                    } else {
-                        $this->fileUtils->renameFile($f, $d, $this->overwrite);
-                    }
+                    $this->fileUtils->renameFile($f, $d, $this->overwrite);
                 } catch (IOException $ioe) {
                     $this->logError("Failed to rename {$from} to {$to}: " . $ioe->getMessage());
                 }
