@@ -28,8 +28,7 @@ use Phing\Io\Reader;
  * This is a Php comment and string stripper reader that filters
  * those lexical tokens out for purposes of simple Php parsing.
  * (if you have more complex Php parsing needs, use a real lexer).
- * Since this class heavily relies on the single char read function,
- * you are recommended to make it work on top of a buffered reader.
+ * The whole source is read at once, so no buffered reader is needed.
  *
  * @author  <a href="mailto:yl@seasonfive.com">Yannick Lecaillez</a>
  * @author  hans lellelid, hans@velum.net
