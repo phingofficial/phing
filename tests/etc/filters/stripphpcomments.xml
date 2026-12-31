@@ -17,4 +17,21 @@
     </copy>
   </target>
 
+  <target name="testLargeFile" depends="init">
+    <copy file="result/source.php" tofile="result/filtered.php">
+      <filterchain>
+        <stripphpcomments />
+      </filterchain>
+    </copy>
+  </target>
+
+  <target name="testBeforePrefixLines" depends="init">
+    <copy file="result/source.php" tofile="result/filtered.php">
+      <filterchain>
+        <stripphpcomments />
+        <prefixlines prefix="> " />
+      </filterchain>
+    </copy>
+  </target>
+
 </project>
