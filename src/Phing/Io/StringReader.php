@@ -56,21 +56,26 @@ class StringReader extends Reader
     }
 
     /**
-     * @param null $len
+     * Read from the current position.
      *
-     * @return int|string
+     * @param null|int $len Number of chars to read, or everything that is left if not specified.
+     *                      This also returns an empty string once.
+     *
+     * @return int|string chars read or -1 if the end of the string has been reached
      */
     public function read($len = null)
     {
-        if (null === $len) {
-            return $this->string;
+        if (null === $len && '' === (string) $this->string && 0 === $this->currPos) {
+            $this->currPos = 1;
+
+            return '';
         }
 
         if ($this->currPos >= strlen($this->string)) {
             return -1;
         }
         $out = substr($this->string, $this->currPos, $len);
-        $this->currPos += $len;
+        $this->currPos += strlen($out);
 
         return $out;
     }

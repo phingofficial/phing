@@ -63,4 +63,67 @@ class StripPhpCommentsTest extends BuildFileTest
 
         $this->assertEquals($expected, $result, "Files don't match!");
     }
+
+    /**
+     * Files are read in blocks of 64 KB, a comment can continue in the next one.
+     */
+    public function testStripPhpCommentsFromLargeFile(): void
+    {
+        $source = $expected = "<?php\n";
+        for ($i = 0; $i < 2000; ++$i) {
+            $source .= "/**\n * Returns {$i}.\n * No more, no less.\n */\nfunction number{$i}() { return {$i}; } // {$i}\n";
+            $expected .= "\nfunction number{$i}() { return {$i}; } \n";
+        }
+
+        $this->assertGreaterThan(2 * 65536, strlen($source));
+        $this->assertSame($expected, $this->copyWithFilter('testLargeFile', $source));
+    }
+
+    /**
+     * Filters like prefixlines ask for one character at a time.
+     */
+    public function testStripPhpCommentsBeforePrefixLines(): void
+    {
+        $source = "<?php\n/* one */\necho '# two'; # three\n";
+
+        $this->assertSame(
+            "> <?php\n> \n> echo '# two'; \n",
+            $this->copyWithFilter('testBeforePrefixLines', $source)
+        );
+    }
+
+    /**
+     * The filters before this one get the whole file, not blocks which are cut inside of a line.
+     */
+    public function testStripPhpCommentsAfterReplaceTokensInLargeFile(): void
+    {
+        $line = "echo 'some text'; // comment\n";
+        $source = "<?php\n" . str_repeat($line, 2250);
+        $source .= str_repeat(' ', 65536 - strlen($source) - 3) . "@NAME@\n" . str_repeat($line, 100);
+
+        $this->executeTarget('init');
+        file_put_contents($this->getProject()->resolveFile('result/source.php')->getAbsolutePath(), $source);
+        $this->executeTarget('testLoadLargeFile');
+
+        $this->assertPropertyEquals('loaded', str_replace(['@NAME@', '// comment'], ['x', ''], $source));
+    }
+
+    public function testStripPhpCommentsFromProperty(): void
+    {
+        $this->executeTarget('testProperty');
+
+        $this->assertPropertyEquals('concatenated', '<?php echo 1;  echo 2; ');
+        $this->assertPropertyEquals('constants', 'ONE=1' . PHP_EOL);
+        $this->assertPropertyEquals('empty', '');
+    }
+
+    private function copyWithFilter(string $target, string $source): string
+    {
+        $this->executeTarget('init');
+        $result = $this->getProject()->resolveFile('result');
+        file_put_contents($result->getAbsolutePath() . '/source.php', $source);
+        $this->executeTarget($target);
+
+        return file_get_contents($result->getAbsolutePath() . '/filtered.php');
+    }
 }
