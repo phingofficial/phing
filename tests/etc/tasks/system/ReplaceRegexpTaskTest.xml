@@ -29,4 +29,11 @@
              replace="NewProperty"
              flags="u"/>
     </target>
+    <target name="testFailOnRegexpError">
+        <replaceregexp file="test.properties"
+             match="OldProperty"
+             replace="NewProperty"
+             flags="u"
+             failonerror="true"/>
+    </target>
 </project>
