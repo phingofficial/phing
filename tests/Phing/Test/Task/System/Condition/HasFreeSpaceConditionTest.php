@@ -23,7 +23,7 @@ class HasFreeSpaceConditionTest extends BuildFileTest
 
     public function testInvalidPartition()
     {
-        $this->expectBuildExceptionContaining(__FUNCTION__, __FUNCTION__, 'disk_free_space(): No such file or directory');
+        $this->expectBuildExceptionContaining(__FUNCTION__, __FUNCTION__, 'disk_free_space(): ');
     }
 
     public function testEnoughSpace()

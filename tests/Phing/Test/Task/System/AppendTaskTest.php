@@ -175,6 +175,6 @@ class AppendTaskTest extends BuildFileTest
     {
         $this->executeTarget('testskipsanitize');
         $contents = file_get_contents($this->getProject()->getProperty('basedir') . $this->tempFile);
-        $this->assertEquals("\n foo", $contents);
+        $this->assertEquals(PHP_EOL . ' foo', $contents);
     }
 }

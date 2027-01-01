@@ -136,8 +136,8 @@ class ZipUnzipTaskTest extends BuildFileTest
 
     public function testExtractionFailureThrowsBuildException(): void
     {
-        $directory = PHING_TEST_BASE . '/etc/tasks/ext/tmp';
-        $filename = $directory . '/blocked.zip';
+        $directory = realpath(PHING_TEST_BASE . '/etc/tasks/ext/tmp');
+        $filename = $directory . DIRECTORY_SEPARATOR . 'blocked.zip';
         $archive = new ZipArchive();
         $this->assertTrue($archive->open($filename, ZipArchive::CREATE));
         $archive->addFromString('blocked/test.txt', 'TEST');
@@ -159,8 +159,8 @@ class ZipUnzipTaskTest extends BuildFileTest
 
     private function assertInvalidArchiveFails(bool $forceExtract): void
     {
-        $directory = PHING_TEST_BASE . '/etc/tasks/ext/tmp';
-        $filename = $directory . '/invalid.zip';
+        $directory = realpath(PHING_TEST_BASE . '/etc/tasks/ext/tmp');
+        $filename = $directory . DIRECTORY_SEPARATOR . 'invalid.zip';
         file_put_contents($filename, 'not a zip archive');
 
         $task = new UnzipTask();
