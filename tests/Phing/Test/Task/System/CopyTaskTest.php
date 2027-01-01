@@ -45,6 +45,11 @@ class CopyTaskTest extends BuildFileTest
         $this->executeTarget('clean');
     }
 
+    /**
+     * PHP can't create dangling symlinks on Windows.
+     *
+     * @requires OS Linux|Darwin
+     */
     public function testCopyDanglingSymlink(): void
     {
         $this->executeTarget('testCopyDanglingSymlink');
@@ -85,6 +90,10 @@ class CopyTaskTest extends BuildFileTest
     /**
      * Regression test for ticket {@link https://github.com/phingofficial/phing/issues/562}
      * - Error overwriting symlinks on copy or move.
+     *
+     * PHP can't create dangling symlinks on Windows.
+     *
+     * @requires OS Linux|Darwin
      */
     public function testOverwriteExistingSymlink(): void
     {

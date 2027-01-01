@@ -27,9 +27,6 @@ use Phing\Test\Support\BuildFileTest;
  *
  * @author  Michiel Rook <mrook@php.net>
  *
- * TODO: fix these tests on windows. Windows symlink command is mklink. I am not sure why these tests
- *       are throwing errors.
- *
  * @internal
  */
 class AvailableTaskTest extends BuildFileTest
@@ -48,6 +45,11 @@ class AvailableTaskTest extends BuildFileTest
         $this->executeTarget('clean');
     }
 
+    /**
+     * PHP can't create dangling symlinks on Windows.
+     *
+     * @requires OS Linux|Darwin
+     */
     public function testDanglingSymlink(): void
     {
         $this->executeTarget(__FUNCTION__);

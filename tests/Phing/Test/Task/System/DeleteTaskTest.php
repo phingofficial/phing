@@ -45,6 +45,11 @@ class DeleteTaskTest extends BuildFileTest
         $this->executeTarget('clean');
     }
 
+    /**
+     * PHP can't create dangling symlinks on Windows.
+     *
+     * @requires OS Linux|Darwin
+     */
     public function testCopyDanglingSymlink(): void
     {
         $this->executeTarget('testDeleteDanglingSymlink');
