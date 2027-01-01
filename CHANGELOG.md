@@ -2,9 +2,23 @@ P     H     I     N     G
 =========================
 
 
-xxxx, 2026 - Phing 3.2.0
+xxxx, 2027 - Phing 3.2.0
 ------------------------
 NOTE: This version of Phing requires PHP 8.2 or later!
+
+This release fixes several bugs that could delete or lose files. On Windows,
+`<delete dir="...">` no longer deletes the files behind a directory junction,
+and on all platforms `<symlink overwrite="true">` no longer deletes the files
+behind links inside the directory it replaces. `<move>` no longer loses the
+contents of a directory when you use a filter chain, moves only the files in a
+filelist instead of the whole directory, and can move a complete fileset into an
+existing directory.
+
+Phing also works better on Windows. `phing.bat` now returns a non-zero exit code
+when a build fails, so a CI job that used to hide a failed build may now fail.
+`<exec>` and `<apply>` no longer wait for commands started with `spawn="true"`,
+`<open>` can open files and URLs, and `<delete>` can remove read-only files and
+links to directories.
 
 Feb. 6, 2026 - Phing 3.1.2
 --------------------------
