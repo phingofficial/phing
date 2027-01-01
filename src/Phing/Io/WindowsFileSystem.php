@@ -474,6 +474,7 @@ class WindowsFileSystem extends FileSystem
     /**
      * On Windows, unlink() fails for symbolic links to a directory. These have
      * to be removed with rmdir(), which leaves the target directory untouched.
+     * It also fails for read-only files, so these are made writable first.
      *
      * @param string $file path and/or name of file to delete
      *
@@ -483,6 +484,10 @@ class WindowsFileSystem extends FileSystem
     {
         if (@is_link($file) && @rmdir($file)) {
             return;
+        }
+
+        if (!@is_link($file) && !@is_writable($file)) {
+            @chmod($file, 0666);
         }
 
         parent::unlink($file);
