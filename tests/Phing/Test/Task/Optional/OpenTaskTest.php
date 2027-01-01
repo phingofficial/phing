@@ -38,7 +38,7 @@ class OpenTaskTest extends BuildFileTest
     {
         $this->configureProject(PHING_TEST_BASE . '/etc/tasks/ext/OpenTaskTest.xml');
 
-        // Use a fake xdg-open, so the tests don't really open anything
+        // Use a fake opener, so the tests don't really open anything
         $this->originalPath = getenv('PATH');
         putenv('PATH=' . PHING_TEST_BASE . '/etc/tasks/ext/open' . PATH_SEPARATOR . $this->originalPath);
     }

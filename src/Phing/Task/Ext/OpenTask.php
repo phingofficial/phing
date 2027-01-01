@@ -7,6 +7,7 @@ use Phing\Exception\BuildException;
 use Phing\Io\{FileSystem, UnixFileSystem, WindowsFileSystem};
 use Phing\{Project, Task};
 use Phing\Task\System\ExecTask;
+use Phing\Type\Commandline;
 use Throwable;
 
 /**
@@ -72,10 +73,14 @@ class OpenTask extends Task
      */
     public function retrieveOpenerTool(): string
     {
-        $executables = ($this->fileSystem instanceof UnixFileSystem) ? ['xdg-open', 'wslview', 'open'] : ['start'];
-        $which       = null;
+        if ($this->fileSystem instanceof WindowsFileSystem) {
+            // Built into cmd.exe, so it usually isn't on the PATH
+            return $this->fileSystem->which('start', 'start');
+        }
 
-        foreach ($executables as $executable) {
+        $which = null;
+
+        foreach (['xdg-open', 'wslview', 'open'] as $executable) {
             $which = $this->fileSystem->which($executable, null);
             if ($which) {
                 $this->log("Opener tool found: $which", Project::MSG_VERBOSE);
@@ -96,6 +101,13 @@ class OpenTask extends Task
     protected function openPath(string $executable, string $path): void
     {
         $this->log("Opening $path");
+
+        if ($this->fileSystem instanceof WindowsFileSystem) {
+            $this->openPathOnWindows($executable, $path);
+
+            return;
+        }
+
         $this->execTask->setProject($this->getProject());
         $this->execTask->setLocation($this->getLocation());
         $this->execTask->setExecutable($executable);
@@ -104,5 +116,27 @@ class OpenTask extends Task
         $this->execTask->setEscape(true);
         $this->execTask->createArg()->setValue($path);
         $this->execTask->main();
+    }
+
+    /**
+     * Run "start" with path as argument, after an empty window title
+     */
+    protected function openPathOnWindows(string $executable, string $path): void
+    {
+        $isUrl = 1 === preg_match('/^[a-z][a-z0-9+.-]+:/i', $path);
+
+        // "start" shows a dialog and waits if the path does not exist
+        if (!$isUrl && !$this->getProject()->resolveFile($path)->exists()) {
+            $this->log("$path does not exist", Project::MSG_WARN);
+
+            return;
+        }
+
+        proc_open(
+            Commandline::quoteArgument($executable) . ' "" "' . str_replace('"', '%22', $path) . '"',
+            [['file', 'NUL', 'r'], ['file', 'NUL', 'w'], ['file', 'NUL', 'w']],
+            $pipes,
+            $this->getProject()->getBasedir()->getPath()
+        );
     }
 }
