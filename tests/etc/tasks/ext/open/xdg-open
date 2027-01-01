@@ -1,0 +1,2 @@
+#!/bin/sh
+# Stands in for the real opener, so the tests do not open anything

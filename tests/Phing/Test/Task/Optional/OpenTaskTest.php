@@ -30,9 +30,21 @@ use Phing\Test\Support\BuildFileTest;
  */
 class OpenTaskTest extends BuildFileTest
 {
+    /** @var string */
+    private $originalPath;
+
     public function setUp(): void
     {
         $this->configureProject(PHING_TEST_BASE . '/etc/tasks/ext/OpenTaskTest.xml');
+
+        // Use a fake xdg-open, so the tests don't really open anything
+        $this->originalPath = getenv('PATH');
+        putenv('PATH=' . PHING_TEST_BASE . '/etc/tasks/ext/open' . PATH_SEPARATOR . $this->originalPath);
+    }
+
+    public function tearDown(): void
+    {
+        putenv('PATH=' . $this->originalPath);
     }
 
     public function testOpenXml(): void
