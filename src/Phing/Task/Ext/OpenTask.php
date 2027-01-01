@@ -101,6 +101,7 @@ class OpenTask extends Task
         $this->execTask->setExecutable($executable);
         $this->execTask->setSpawn(true);
         $this->execTask->setPassthru(false);
+        $this->execTask->setEscape(true);
         $this->execTask->createArg()->setValue($path);
         $this->execTask->main();
     }

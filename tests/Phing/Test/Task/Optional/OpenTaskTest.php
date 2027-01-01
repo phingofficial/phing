@@ -20,6 +20,7 @@
 
 namespace Phing\Test\Task\Optional;
 
+use Phing\Io\FileUtils;
 use Phing\Project;
 use Phing\Test\Support\BuildFileTest;
 
@@ -63,5 +64,19 @@ class OpenTaskTest extends BuildFileTest
     {
         $this->executeTarget(__FUNCTION__);
         $this->assertInLogs('Opening /foo/bar/baz', Project::MSG_INFO);
+    }
+
+    public function testOpenUrl(): void
+    {
+        $file = tempnam(FileUtils::getTempDir(), 'phing-opentest-');
+        putenv('OPENED_FILE=' . $file);
+        $this->executeTarget(__FUNCTION__);
+        putenv('OPENED_FILE');
+        for ($i = 0; $i < 50 && '' === file_get_contents($file); ++$i) {
+            usleep(100000);
+        }
+        $opened = trim(file_get_contents($file), "\"\r\n");
+        unlink($file);
+        $this->assertSame('http://localhost/?a=1&b=c%20d', $opened);
     }
 }

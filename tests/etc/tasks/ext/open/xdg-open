@@ -1,2 +1,3 @@
 #!/bin/sh
 # Stands in for the real opener, so the tests do not open anything
+if [ -n "$OPENED_FILE" ]; then echo "$1" > "$OPENED_FILE"; fi
