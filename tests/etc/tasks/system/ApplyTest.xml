@@ -190,6 +190,15 @@
     </apply>
   </target>
 
+  <target name="testSpawnRunsCommand">
+    <apply executable="touch" spawn="true" addsourcefile="false" parallel="true" >
+      <arg value="${execTmpFile}" />
+      <fileset dir="${phing.home}/etc" >
+        <include name="*.xsl" />
+      </fileset>
+    </apply>
+  </target>
+
   <target name="testNestedArgs">
     <apply executable="echo" addsourcefile="false" parallel="true" >
       <arg value="Hello" />

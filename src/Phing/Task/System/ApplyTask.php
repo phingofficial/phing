@@ -583,13 +583,9 @@ class ApplyTask extends ExecTask
         }
 
         // Setting the execution as a background process
-        if ($this->spawn) {
-            // Validating the O.S. variant
-            if ('WIN' === $this->osvariant) {
-                $this->additionalCmds = 'start /b ' . $this->additionalCmds; // MS Windows background process forking
-            } else {
-                $this->additionalCmds .= ' &'; // GNU/Linux background process forking
-            }
+        // On Windows, executeCommand() takes care of spawning
+        if ($this->spawn && 'WIN' !== $this->osvariant) {
+            $this->additionalCmds .= ' &';
         }
 
         $this->additionalCmds = rtrim($this->additionalCmds);

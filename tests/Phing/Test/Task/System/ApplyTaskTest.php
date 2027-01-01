@@ -358,6 +358,22 @@ class ApplyTaskTest extends BuildFileTest
     }
 
     /**
+     * Tests that a spawned command really runs.
+     */
+    public function testSpawnRunsCommand(): void
+    {
+        $file = tempnam(FileUtils::getTempDir(), 'phing-exectest-');
+        unlink($file);
+        $this->project->setProperty('execTmpFile', $file);
+        $this->executeTarget(__FUNCTION__);
+        for ($i = 0; $i < 50 && !file_exists($file); ++$i) {
+            usleep(100000);
+        }
+        $this->assertFileExists($file);
+        unlink($file);
+    }
+
+    /**
      * Tests the nested arguments specified for the execution.
      */
     public function testNestedArgs(): void
