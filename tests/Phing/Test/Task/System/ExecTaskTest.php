@@ -303,6 +303,19 @@ class ExecTaskTest extends BuildFileTest
         );
     }
 
+    public function testSpawnRunsCommand(): void
+    {
+        $file = tempnam(FileUtils::getTempDir(), 'phing-exectest-');
+        unlink($file);
+        $this->project->setProperty('execTmpFile', $file);
+        $this->executeTarget(__FUNCTION__);
+        for ($i = 0; $i < 50 && !file_exists($file); ++$i) {
+            usleep(100000);
+        }
+        $this->assertFileExists($file);
+        unlink($file);
+    }
+
     public function testNestedArg(): void
     {
         $this->executeTarget(__FUNCTION__);

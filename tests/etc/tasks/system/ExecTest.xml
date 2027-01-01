@@ -230,6 +230,12 @@
         </exec>
     </target>
 
+    <target name="testSpawnRunsCommand">
+        <exec executable="touch" spawn="true">
+            <arg value="${execTmpFile}"/>
+        </exec>
+    </target>
+
 
     <target name="testNestedArg">
         <exec executable="echo">

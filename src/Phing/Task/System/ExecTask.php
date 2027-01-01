@@ -470,6 +470,7 @@ class ExecTask extends Task
     protected function buildCommand()
     {
         $this->realCommand = '';
+        $isWindows = OsCondition::isOS(OsCondition::FAMILY_WINDOWS);
 
         if (null !== $this->error) {
             $this->realCommand .= ' 2> ' . escapeshellarg($this->error->getPath());
@@ -486,8 +487,9 @@ class ExecTask extends Task
                 $this->logLevel
             );
         } elseif ($this->spawn) {
-            $this->realCommand .= ' 1>/dev/null';
-            $this->log('Sending output to /dev/null', $this->logLevel);
+            $null = $isWindows ? 'NUL' : '/dev/null';
+            $this->realCommand .= ' 1>' . $null;
+            $this->log('Sending output to ' . $null, $this->logLevel);
         }
 
         // If neither output nor error are being written to file
@@ -498,8 +500,8 @@ class ExecTask extends Task
             $this->realCommand .= ' 2>&1';
         }
 
-        // we ignore the spawn bool for windows
-        if ($this->spawn) {
+        // On Windows, executeCommand() takes care of spawning
+        if ($this->spawn && !$isWindows) {
             $this->realCommand .= ' &';
         }
 
@@ -511,7 +513,7 @@ class ExecTask extends Task
                     continue;
                 }
                 $this->log('Setting environment variable: ' . $variable, Project::MSG_VERBOSE);
-                if (OsCondition::isOS(OsCondition::FAMILY_WINDOWS)) {
+                if ($isWindows) {
                     $envString .= 'set ' . $variable . '& ';
                 } else {
                     $envString .= 'export ' . $variable . '; ';
@@ -537,6 +539,18 @@ class ExecTask extends Task
 
         $output = [];
         $return = null;
+
+        // On Windows, exec() and passthru() wait until every process that
+        // inherited their output pipe has ended, so spawn without a pipe
+        if ($this->spawn && OsCondition::isOS(OsCondition::FAMILY_WINDOWS)) {
+            $process = proc_open(
+                $cmdl,
+                [['file', 'NUL', 'r'], ['file', 'NUL', 'w'], ['file', 'NUL', 'w']],
+                $pipes
+            );
+
+            return [false === $process ? 1 : 0, $output];
+        }
 
         if ($this->passthru) {
             passthru($cmdl, $return);
