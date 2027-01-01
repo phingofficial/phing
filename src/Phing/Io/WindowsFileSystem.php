@@ -489,6 +489,29 @@ class WindowsFileSystem extends FileSystem
     }
 
     /**
+     * On Windows, PHP looks for a relative target in the current directory
+     * instead of in the directory of the link. Relative targets also have to
+     * use backslashes, or the link won't work.
+     *
+     * @param string $target path and/or name of file to link
+     * @param string $link   path and/or name of link to be created
+     *
+     * @throws IOException
+     */
+    public function symlink($target, $link): void
+    {
+        $link = (new File($link))->getAbsolutePath();
+        $currentDir = getcwd();
+        @chdir(dirname($link));
+
+        try {
+            parent::symlink(str_replace('/', '\\', $target), $link);
+        } finally {
+            chdir($currentDir);
+        }
+    }
+
+    /**
      * @param  $d
      *
      * @return int
