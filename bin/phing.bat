@@ -33,7 +33,7 @@ goto cleanup
 
 :run
 "%PHP_COMMAND%" -d phar.readonly=off -d html_errors=off -qC "%PHING_HOME%\bin\phing.php" %*
-goto cleanup
+exit /b %ERRORLEVEL%
 
 :no_phpcommand
 REM echo ------------------------------------------------------------------------
