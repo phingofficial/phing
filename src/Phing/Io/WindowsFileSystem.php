@@ -472,8 +472,27 @@ class WindowsFileSystem extends FileSystem
     }
 
     /**
-     * On Windows, unlink() fails for symbolic links to a directory. These have
-     * to be removed with rmdir(), which leaves the target directory untouched.
+     * PHP does not see a junction as a link, but lstat() does not report it as a
+     * directory either. PHP reuses the result of lstat() for is_dir(), so call
+     * is_dir() first and clear the cache afterwards.
+     */
+    public function isLink(string $path): bool
+    {
+        clearstatcache();
+        $isDir = @is_dir($path);
+        $stat = @lstat($path);
+        clearstatcache();
+
+        if ($isDir && false !== $stat && 0040000 !== ($stat['mode'] & 0170000)) {
+            return true;
+        }
+
+        return parent::isLink($path);
+    }
+
+    /**
+     * On Windows, unlink() fails for links to a directory. These have to be
+     * removed with rmdir(), which leaves the target directory untouched.
      * It also fails for read-only files, so these are made writable first.
      *
      * @param string $file path and/or name of file to delete
@@ -482,7 +501,7 @@ class WindowsFileSystem extends FileSystem
      */
     public function unlink($file): void
     {
-        if (@is_link($file) && @rmdir($file)) {
+        if ($this->isLink($file) && @rmdir($file)) {
             return;
         }
 

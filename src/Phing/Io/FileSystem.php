@@ -724,6 +724,14 @@ abstract class FileSystem
     }
 
     /**
+     * Whether the path is a link, and not a file or directory of its own.
+     */
+    public function isLink(string $path): bool
+    {
+        return @is_link($path);
+    }
+
+    /**
      * Delete an empty directory OR a directory and all of its contents.
      *
      * @param string $dir      path and/or name of directory to delete
@@ -736,8 +744,9 @@ abstract class FileSystem
     {
         error_clear_last();
 
-        // If children=FALSE only delete dir if empty.
-        if (false === $children) {
+        // If children=FALSE only delete dir if empty. The contents of a link are
+        // outside of $dir, so never delete those.
+        if (false === $children || $this->isLink($dir)) {
             if (false === @rmdir($dir)) { // FAILED.
                 $lastError = error_get_last();
                 $errormsg = $lastError['message'] ?? 'unknown error';
@@ -775,7 +784,7 @@ abstract class FileSystem
 
                     // Don't error on is_dir(). Remove links instead of
                     // following them, the target can be outside of $dir.
-                    if (@is_link($next_entry) || false == @is_dir($next_entry)) { // Is link or file.
+                    if ($this->isLink($next_entry) || false == @is_dir($next_entry)) { // Is link or file.
                         try {
                             $this->unlink($next_entry); // Delete.
                         } catch (Exception $e) {

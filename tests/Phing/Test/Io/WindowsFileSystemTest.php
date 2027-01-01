@@ -36,4 +36,32 @@ class WindowsFileSystemTest extends AbstractWinFileSystemTestCase
     {
         return new WindowsFileSystem();
     }
+
+    /**
+     * @dataProvider junctionProvider
+     */
+    public function testRmdirKeepsContentsOfJunction(string $path): void
+    {
+        $dir = realpath(sys_get_temp_dir()) . '\\' . uniqid('phing-junction-');
+        mkdir($dir . '\\build', 0777, true);
+        mkdir($dir . '\\outside');
+        touch($dir . '\\outside\\file');
+        exec("mklink /J \"{$dir}\\build\\junction\" \"{$dir}\\outside\"");
+        $this->assertFileExists($dir . '\\build\\junction\\file');
+
+        $fs = $this->createFileSystem();
+        $fs->rmdir($dir . $path, true);
+
+        $this->assertDirectoryDoesNotExist($dir . $path);
+        $this->assertFileExists($dir . '\\outside\\file');
+        $fs->rmdir($dir, true);
+    }
+
+    public function junctionProvider(): array
+    {
+        return [
+            'junction' => ['\\build\\junction'],
+            'parent of junction' => ['\\build'],
+        ];
+    }
 }

@@ -23,6 +23,7 @@ namespace Phing\Task\System;
 use Exception;
 use Phing\Exception\BuildException;
 use Phing\Io\File;
+use Phing\Io\FileSystem;
 use Phing\Project;
 use Phing\Task;
 use Phing\Type\Element\ResourceAware;
@@ -241,7 +242,8 @@ class DeleteTask extends Task
      */
     private function removeDir($d)
     {
-        $list = $d->listDir();
+        // Only remove a link itself, its contents are outside of the directory
+        $list = FileSystem::getFileSystem()->isLink($d->getPath()) ? [] : $d->listDir();
         if (null === $list) {
             $list = [];
         }

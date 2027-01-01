@@ -79,6 +79,31 @@ class DeleteTaskTest extends BuildFileTest
         $this->assertDirectoryDoesNotExist($dir3);
     }
 
+    /**
+     * @requires OSFAMILY Windows
+     */
+    public function testDeleteFilesetWithJunction(): void
+    {
+        $tmpDir = $this->createJunction();
+
+        $this->executeTarget(__FUNCTION__);
+
+        $this->assertFileExists($tmpDir . '/outside/file');
+    }
+
+    /**
+     * @requires OSFAMILY Windows
+     */
+    public function testDeleteDirWithJunction(): void
+    {
+        $tmpDir = $this->createJunction();
+
+        $this->executeTarget(__FUNCTION__);
+
+        $this->assertDirectoryDoesNotExist($tmpDir . '/build');
+        $this->assertFileExists($tmpDir . '/outside/file');
+    }
+
     public function testDeleteUnreadableFile(): void
     {
         $file = PHING_TEST_BASE . '/etc/tasks/system/tmp/unreadable-file';
@@ -109,5 +134,17 @@ class DeleteTaskTest extends BuildFileTest
         $this->executeTarget(__FUNCTION__);
 
         $this->assertFileDoesNotExist($file);
+    }
+
+    private function createJunction(): string
+    {
+        $tmpDir = realpath(PHING_TEST_BASE . '/etc/tasks/system/tmp');
+        mkdir($tmpDir . '/outside');
+        touch($tmpDir . '/outside/file');
+        mkdir($tmpDir . '/build');
+        exec("mklink /J \"{$tmpDir}\\build\\junction\" \"{$tmpDir}\\outside\"");
+        $this->assertFileExists($tmpDir . '/build/junction/file');
+
+        return $tmpDir;
     }
 }

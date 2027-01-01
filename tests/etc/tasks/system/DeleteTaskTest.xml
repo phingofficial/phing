@@ -27,6 +27,16 @@
         <delete dir="${tmp.dir}/base"/>
     </target>
 
+    <target name="testDeleteFilesetWithJunction">
+        <delete>
+            <fileset dir="${tmp.dir}/build"/>
+        </delete>
+    </target>
+
+    <target name="testDeleteDirWithJunction">
+        <delete dir="${tmp.dir}/build"/>
+    </target>
+
     <target name="testDirset">
         <mkdir dir="${tmp.dir}/test-one"/>
         <mkdir dir="${tmp.dir}/test-two"/>
