@@ -44,6 +44,11 @@ class ChmodTaskTest extends BuildFileTest
         $this->executeTarget('clean');
     }
 
+    /**
+     * Windows only has a read-only flag.
+     *
+     * @requires OS Linux|Darwin
+     */
     public function testChangeModeFile(): void
     {
         $this->executeTarget(__FUNCTION__);
@@ -54,6 +59,11 @@ class ChmodTaskTest extends BuildFileTest
         $this->assertEquals(octdec('0700'), $mode & 0777, 'chmodtest mode should have changed to 0400');
     }
 
+    /**
+     * Windows only has a read-only flag.
+     *
+     * @requires OS Linux|Darwin
+     */
     public function testChangeModeFileSet(): void
     {
         $this->executeTarget(__FUNCTION__);
@@ -64,6 +74,11 @@ class ChmodTaskTest extends BuildFileTest
         $this->assertEquals(octdec('0700'), $mode & 0777, 'chmodtest mode should have changed to 0400');
     }
 
+    /**
+     * Windows only has a read-only flag.
+     *
+     * @requires OS Linux|Darwin
+     */
     public function testChangeModeDirSet(): void
     {
         $this->executeTarget(__FUNCTION__);

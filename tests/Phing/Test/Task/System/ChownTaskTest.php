@@ -43,6 +43,9 @@ class ChownTaskTest extends BuildFileTest
         $this->executeTarget('clean');
     }
 
+    /**
+     * @requires extension posix
+     */
     public function testChangeGroup(): void
     {
         $userinfo = posix_getpwuid(posix_geteuid());
