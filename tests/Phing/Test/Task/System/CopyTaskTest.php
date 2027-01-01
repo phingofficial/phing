@@ -105,6 +105,18 @@ class CopyTaskTest extends BuildFileTest
     /**
      * @requires OS Linux|Darwin
      */
+    public function testCopyDirSymlinkWithFilterChain(): void
+    {
+        $this->executeTarget(__FUNCTION__);
+
+        $tmpDir = PHING_TEST_BASE . '/etc/tasks/system/CopyTask/tmp';
+        $this->assertTrue(is_link($tmpDir . '/new/link'));
+        $this->assertSame(readlink($tmpDir . '/base/link'), readlink($tmpDir . '/new/link'));
+    }
+
+    /**
+     * @requires OS Linux|Darwin
+     */
     public function testCopySymlinkKeepsPermissionsOfTarget(): void
     {
         $this->executeTarget(__FUNCTION__);
