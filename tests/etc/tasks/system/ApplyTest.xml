@@ -1,17 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <project name="ApplyTaskTest" default="test">
 
-  <if>
-    <os family="mac">
-    </os>
-    <then>
-      <property name="binPrefix" value="/usr/bin"/>
-    </then>
-    <else>
-      <property name="binPrefix" value="/bin"/>
-    </else>
-  </if>
-
   <target name="testPropertySetOs">
     <apply executable="echo" os="linux" />
   </target>
@@ -112,7 +101,7 @@
   </target>
 
   <target name="testCheckreturnTrue">
-    <apply executable="${binPrefix}/true" checkreturn="true" addsourcefile="false" >
+    <apply executable="true" checkreturn="true" addsourcefile="false" >
       <fileset dir="${phing.home}/etc" >
         <include name="*.xsl" />
       </fileset>
@@ -120,7 +109,7 @@
   </target>
 
   <target name="testCheckreturnFalse">
-    <apply executable="${binPrefix}/false" checkreturn="true" addsourcefile="false" >
+    <apply executable="false" checkreturn="true" addsourcefile="false" >
       <fileset dir="${phing.home}/etc" >
         <include name="*.xsl" />
       </fileset>
@@ -138,7 +127,7 @@
   </target>
 
   <target name="testReturnProperty">
-    <apply executable="${binPrefix}/false" returnProperty="execReturnProp"  addsourcefile="false" parallel="true">
+    <apply executable="false" returnProperty="execReturnProp"  addsourcefile="false" parallel="true">
       <fileset dir="${phing.home}/etc" >
         <include name="*.xsl" />
       </fileset>
@@ -157,7 +146,7 @@
   </target>
 
   <target name="testPassThru">
-    <apply executable="${binPrefix}/true" passthru="true" addsourcefile="false" parallel="true">
+    <apply executable="true" passthru="true" addsourcefile="false" parallel="true">
       <fileset dir="${phing.home}/etc" >
         <include name="*.xsl" />
       </fileset>
@@ -174,7 +163,9 @@
   </target>
 
   <target name="testError">
-    <apply executable="${executable}" error="${execTmpFile}" addsourcefile="false" parallel="true"  >
+    <apply executable="php" error="${execTmpFile}" addsourcefile="false" parallel="true"  >
+      <arg value="./ExecTest-stderr.php" />
+      <arg value="errfoo" />
       <fileset dir="${phing.home}/etc" >
         <include name="*.xsl" />
       </fileset>
