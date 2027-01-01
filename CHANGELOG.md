@@ -12,7 +12,10 @@ and on all platforms `<symlink overwrite="true">` no longer deletes the files
 behind links inside the directory it replaces. `<move>` no longer loses the
 contents of a directory when you use a filter chain, moves only the files in a
 filelist instead of the whole directory, and can move a complete fileset into an
-existing directory.
+existing directory. `<copy>` and `<move>` no longer turn links to directories
+into empty files when you use a filter chain, and
+`<copy preservepermissions="false">` no longer changes the permissions of the
+files and directories that links point to.
 
 Phing also works better on Windows. `phing.bat` now returns a non-zero exit code
 when a build fails, so a CI job that used to hide a failed build may now fail.

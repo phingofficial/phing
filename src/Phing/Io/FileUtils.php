@@ -171,7 +171,11 @@ class FileUtils
                 $parent->mkdirs($dirMode);
             }
 
-            if ((is_array($filterChains)) && (!empty($filterChains))) {
+            // A link to a directory has no contents to filter, so copy the
+            // link itself
+            $isDirLink = $sourceFile->isLink() && is_dir($sourceFile->getPath());
+
+            if ((is_array($filterChains)) && (!empty($filterChains)) && !$isDirLink) {
                 $in = self::getChainedReader(new BufferedReader(new FileReader($sourceFile)), $filterChains, $project);
                 $out = new BufferedWriter(new FileWriter($destFile));
 
@@ -197,7 +201,8 @@ class FileUtils
 
                 // By default, PHP::Copy also copies the file permissions. Therefore,
                 // re-setting the mode with the "user file-creation mask" information.
-                if (false === $preservePermissions) {
+                // For a link this would change the mode of its target.
+                if (false === $preservePermissions && !$destFile->isLink()) {
                     $destFile->setMode(FileUtils::getDefaultFileCreationMask());
                 }
             }
