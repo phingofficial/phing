@@ -77,6 +77,6 @@ class OpenTaskTest extends BuildFileTest
         }
         $opened = trim(file_get_contents($file), "\"\r\n");
         unlink($file);
-        $this->assertSame('http://localhost/?a=1&b=c%20d', $opened);
+        $this->assertSame('http://localhost/?a=1&b=c%20d&e=%PATH%%CMDCMDLINE:~-1%', $opened);
     }
 }

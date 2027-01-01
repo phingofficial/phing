@@ -15,7 +15,7 @@
     </target>
 
     <target name="testOpenUrl" description="Open a URL with special characters">
-        <open path="http://localhost/?a=1&amp;b=c%20d"/>
+        <open path="http://localhost/?a=1&amp;b=c%20d&amp;e=%PATH%%CMDCMDLINE:~-1%"/>
     </target>
 
 </project>

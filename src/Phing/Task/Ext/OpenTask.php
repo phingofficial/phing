@@ -132,8 +132,12 @@ class OpenTask extends Task
             return;
         }
 
+        // cmd.exe expands %NAME% even inside quotes. %cd:~,% is always empty,
+        // so putting it after each % leaves just the % itself
+        $path = str_replace(['"', '%'], ['%22', '%%cd:~,%'], $path);
+
         proc_open(
-            Commandline::quoteArgument($executable) . ' "" "' . str_replace('"', '%22', $path) . '"',
+            Commandline::quoteArgument($executable) . ' "" "' . $path . '"',
             [['file', 'NUL', 'r'], ['file', 'NUL', 'w'], ['file', 'NUL', 'w']],
             $pipes,
             $this->getProject()->getBasedir()->getPath()
