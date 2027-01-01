@@ -102,6 +102,18 @@ class CopyTaskTest extends BuildFileTest
         $this->assertEquals('tmp/target-a', readlink(PHING_TEST_BASE . '/etc/tasks/system/CopyTask/tmp/link-b'));
     }
 
+    /**
+     * @requires OS Linux|Darwin
+     */
+    public function testCopySymlinkKeepsPermissionsOfTarget(): void
+    {
+        $this->executeTarget(__FUNCTION__);
+
+        $tmpDir = PHING_TEST_BASE . '/etc/tasks/system/CopyTask/tmp';
+        $this->assertTrue(is_link($tmpDir . '/new/link'));
+        $this->assertSame(0755, fileperms($tmpDir . '/target') & 0777);
+    }
+
     public function testGranularity(): void
     {
         $this->expectLogContaining(__FUNCTION__, 'Test omitted, Test is up to date');

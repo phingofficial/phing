@@ -197,7 +197,8 @@ class FileUtils
 
                 // By default, PHP::Copy also copies the file permissions. Therefore,
                 // re-setting the mode with the "user file-creation mask" information.
-                if (false === $preservePermissions) {
+                // For a link this would change the mode of its target.
+                if (false === $preservePermissions && !$destFile->isLink()) {
                     $destFile->setMode(FileUtils::getDefaultFileCreationMask());
                 }
             }
