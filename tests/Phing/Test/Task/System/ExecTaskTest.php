@@ -258,7 +258,7 @@ class ExecTaskTest extends BuildFileTest
     public function testEscape(): void
     {
         $this->executeTarget(__FUNCTION__);
-        $this->assertInLogs($this->windows ? '"foo" "|" "cat"' : 'foo | cat');
+        $this->assertInLogs('foo | cat');
     }
 
     public function testPassthru(): void
