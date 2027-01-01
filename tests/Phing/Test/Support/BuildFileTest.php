@@ -22,6 +22,7 @@ namespace Phing\Test\Support;
 
 use Phing\Exception\BuildException;
 use Phing\Io\File;
+use Phing\Io\FileSystem;
 use Phing\Io\IOException;
 use Phing\Parser\ProjectConfigurator;
 use Phing\Project;
@@ -443,7 +444,9 @@ abstract class BuildFileTest extends TestCase
             return true;
         }
         if (!is_dir($dir)) {
-            return unlink($dir);
+            FileSystem::getFileSystem()->unlink($dir);
+
+            return true;
         }
         foreach (scandir($dir) as $item) {
             if ('.' === $item || '..' === $item) {

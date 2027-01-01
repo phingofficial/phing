@@ -55,7 +55,7 @@ class GitFetchTaskTest extends BuildFileTest
 
     public function testAllParamsSet(): void
     {
-        $repository = PHING_TEST_BASE . '/tmp/git';
+        $repository = realpath(PHING_TEST_BASE . '/tmp/git');
         $this->executeTarget('allParamsSet');
         $this->assertInLogs('git-fetch: branch "' . $repository . '" repository');
         $this->assertInLogs('git-fetch output: '); // no output actually
@@ -63,7 +63,7 @@ class GitFetchTaskTest extends BuildFileTest
 
     public function testFetchAllRemotes(): void
     {
-        $repository = PHING_TEST_BASE . '/tmp/git';
+        $repository = realpath(PHING_TEST_BASE . '/tmp/git');
         $this->executeTarget('fetchAllRemotes');
         $this->assertInLogs('git-fetch: branch "' . $repository . '" repository');
         $this->assertInLogs('git-fetch output: ');
@@ -89,7 +89,7 @@ class GitFetchTaskTest extends BuildFileTest
 
     public function testRefspecSet(): void
     {
-        $repository = PHING_TEST_BASE . '/tmp/git';
+        $repository = realpath(PHING_TEST_BASE . '/tmp/git');
         $this->executeTarget('refspecSet');
         $this->assertInLogs('git-fetch: branch "' . $repository . '" repository');
         $this->assertInLogs('git-fetch output: ');
