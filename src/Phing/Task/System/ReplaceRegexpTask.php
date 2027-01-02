@@ -32,6 +32,7 @@ use Phing\Task;
 use Phing\Type\Element\FileSetAware;
 use Phing\Type\FilterChain;
 use Phing\Type\RegularExpression;
+use Phing\Util\RegexpException;
 
 /**
  * ReplaceRegExp is a directory based task for replacing the occurrence of a
@@ -186,6 +187,7 @@ class ReplaceRegexpTask extends Task
 
         $r = new ReplaceRegexp();
         $r->setRegexps([$this->regexp]);
+        $r->throwOnError($this->failonerror);
 
         $filter->addReplaceRegexp($r);
         $filters = [$filter];
@@ -207,6 +209,13 @@ class ReplaceRegexpTask extends Task
                     $contents .= $buffer;
                 }
                 $in->close();
+            } catch (RegexpException $e) {
+                $in->close();
+
+                throw new BuildException(
+                    "Error performing regexp replace on file '" . $file->getAbsolutePath() . "': " . $e->getMessage(),
+                    $e
+                );
             } catch (Exception $e) {
                 if ($in) {
                     $in->close();

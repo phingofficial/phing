@@ -77,4 +77,18 @@ class ReplaceRegexpTaskTest extends BuildFileTest
         $this->assertStringEqualsFile('test.properties', $contents);
         $this->assertInLogs('Error performing regexp replace: Pattern "OldProperty" failed', Project::MSG_WARN);
     }
+
+    public function testFailOnRegexpError(): void
+    {
+        $contents = "OldProperty=Caf\xE9";
+        file_put_contents('test.properties', $contents);
+
+        $this->expectBuildExceptionContaining(
+            __FUNCTION__,
+            'failonerror has to fail',
+            'Error performing regexp replace on file'
+        );
+
+        $this->assertStringEqualsFile('test.properties', $contents);
+    }
 }

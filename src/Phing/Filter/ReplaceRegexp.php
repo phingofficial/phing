@@ -25,6 +25,7 @@ use Phing\Io\IOException;
 use Phing\Io\Reader;
 use Phing\Project;
 use Phing\Type\RegularExpression;
+use Phing\Util\RegexpException;
 
 /**
  * Performs a regexp find/replace on stream.
@@ -45,6 +46,8 @@ class ReplaceRegexp extends BaseFilterReader implements ChainableReader
      * @var array RegularExpression[]
      */
     private $regexps = [];
+
+    private bool $throwOnError = false;
 
     /**
      * Creator method handles nested <regexp> tags.
@@ -82,6 +85,16 @@ class ReplaceRegexp extends BaseFilterReader implements ChainableReader
     }
 
     /**
+     * If true, throw an exception when a replacement fails instead of logging a
+     * warning and keeping the text. Not a setter, because that would make it an
+     * attribute in build files.
+     */
+    public function throwOnError(bool $throwOnError): void
+    {
+        $this->throwOnError = $throwOnError;
+    }
+
+    /**
      * Returns the filtered stream.
      * The original stream is first read in fully, and the regex replace is performed.
      *
@@ -89,6 +102,7 @@ class ReplaceRegexp extends BaseFilterReader implements ChainableReader
      *
      * @throws IOException if the underlying stream throws an IOException
      *                     during reading
+     * @throws RegexpException if a replacement fails and throwOnError is set
      *
      * @return mixed the filtered stream, or -1 if the end of the resulting stream has been reached
      */
@@ -111,6 +125,10 @@ class ReplaceRegexp extends BaseFilterReader implements ChainableReader
                     Project::MSG_VERBOSE
                 );
             } catch (Exception $e) {
+                if ($this->throwOnError) {
+                    throw $e;
+                }
+
                 // perhaps mismatch in params (e.g. no replace or pattern specified)
                 $this->log('Error performing regexp replace: ' . $e->getMessage(), Project::MSG_WARN);
             }
@@ -134,6 +152,7 @@ class ReplaceRegexp extends BaseFilterReader implements ChainableReader
         $newFilter = new ReplaceRegexp($reader);
         $newFilter->setProject($this->getProject());
         $newFilter->setRegexps($this->getRegexps());
+        $newFilter->throwOnError($this->throwOnError);
 
         return $newFilter;
     }
